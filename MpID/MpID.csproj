@@ -22,8 +22,4 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
-  <ItemGroup>
-    <Content Include="Assets/app.ico" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets/app.png" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
 </Project>
