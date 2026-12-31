@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Xaml.Media;
 using System.Collections.ObjectModel;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -17,7 +18,6 @@ public sealed partial class MainWindow : Window
 {
     private readonly ObservableCollection<AudioEntry> _files = new();
     private byte[]? _coverBytes;
-    private bool _loadingSelection;
 
     public MainWindow()
     {
@@ -75,7 +75,6 @@ public sealed partial class MainWindow : Window
 
     private void FilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loadingSelection) return;
         var selected = FilesList.SelectedItems.Cast<AudioEntry>().ToList();
         if (selected.Count == 1)
         {
