@@ -21,7 +21,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets/app.ico" CopyToOutputDirectory="PreserveNewest" />
