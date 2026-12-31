@@ -21,7 +21,6 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         FilesList.ItemsSource = _files;
-        SystemBackdrop = new MicaBackdrop();
         try { AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")); } catch { }
     }
 
