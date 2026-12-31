@@ -69,8 +69,8 @@ public sealed partial class MainWindow : Window
     private static (string Artist, string Title) ParseName(string name)
     {
         name = System.Text.RegularExpressions.Regex.Replace(name, @"^\s*\d{1,3}\s*(?:[-._)]\s*)", "");
-        var parts = System.Text.RegularExpressions.Regex.Split(name, @"\s+-\s+", 2);
-        return parts.Length == 2 ? (parts[0].Trim(), parts[1].Trim()) : ("", name.Trim());
+        var separator = name.IndexOf(" - ", StringComparison.Ordinal);
+        return separator >= 0 ? (name[..separator].Trim(), name[(separator + 3)..].Trim()) : ("", name.Trim());
     }
 
     private void FilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
