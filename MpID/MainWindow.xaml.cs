@@ -216,7 +216,7 @@ public sealed partial class MainWindow : Window
             BitmapPixelFormat.Bgra8,
             BitmapAlphaMode.Ignore,
             transform,
-            ExifOrientationMode.Ignore,
+            ExifOrientationMode.IgnoreExifOrientation,
             ColorManagementMode.DoNotColorManage);
 
         using var output = new InMemoryRandomAccessStream();
