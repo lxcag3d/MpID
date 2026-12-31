@@ -7,10 +7,8 @@ using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 using TagLib;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.PixelFormats;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
 
 namespace MpID;
 
@@ -158,7 +156,7 @@ public sealed partial class MainWindow : Window
         {
             SaveProgress.Value = 0;
             if (cover is not null && OptimizeCheck.IsChecked == true)
-                cover = await Task.Run(() => OptimizeCover(cover));
+                cover = await OptimizeCoverAsync(cover);
 
             for (var i = 0; i < targets.Count; i++)
             {
@@ -188,14 +186,57 @@ public sealed partial class MainWindow : Window
         catch (Exception ex) { StatusText.Text = "Fehler beim Speichern: " + ex.Message; }
     }
 
-    private static byte[] OptimizeCover(byte[] bytes)
+    private static async Task<byte[]> OptimizeCoverAsync(byte[] bytes)
     {
-        using var image = SixLabors.ImageSharp.Image.Load<Rgba32>(bytes);
-        var side = Math.Min(image.Width, image.Height);
-        image.Mutate(x => x.Crop(new Rectangle((image.Width - side) / 2, (image.Height - side) / 2, side, side)).Resize(500, 500));
-        using var output = new MemoryStream();
-        image.Save(output, new JpegEncoder { Quality = 88 });
-        return output.ToArray();
+        using var input = new InMemoryRandomAccessStream();
+        using (var writer = new DataWriter(input))
+        {
+            writer.WriteBytes(bytes);
+            await writer.StoreAsync();
+            await writer.FlushAsync();
+            writer.DetachStream();
+        }
+        input.Seek(0);
+
+        var decoder = await BitmapDecoder.CreateAsync(input);
+        var side = Math.Min(decoder.PixelWidth, decoder.PixelHeight);
+        var transform = new BitmapTransform
+        {
+            Bounds = new BitmapBounds
+            {
+                X = (decoder.PixelWidth - side) / 2,
+                Y = (decoder.PixelHeight - side) / 2,
+                Width = side,
+                Height = side
+            },
+            ScaledWidth = 500,
+            ScaledHeight = 500
+        };
+        var pixels = await decoder.GetPixelDataAsync(
+            BitmapPixelFormat.Bgra8,
+            BitmapAlphaMode.Ignore,
+            transform,
+            ExifOrientationMode.Ignore,
+            ColorManagementMode.DoNotColorManage);
+
+        using var output = new InMemoryRandomAccessStream();
+        var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, output);
+        encoder.SetPixelData(
+            BitmapPixelFormat.Bgra8,
+            BitmapAlphaMode.Ignore,
+            500,
+            500,
+            decoder.DpiX,
+            decoder.DpiY,
+            pixels.DetachPixelData());
+        await encoder.FlushAsync();
+
+        var result = new byte[output.Size];
+        output.Seek(0);
+        using var reader = new DataReader(output);
+        await reader.LoadAsync((uint)output.Size);
+        reader.ReadBytes(result);
+        return result;
     }
 
     private List<AudioEntry> SelectedOrAll() =>
