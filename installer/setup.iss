@@ -8,12 +8,12 @@ AppId={{B1E3B13A-2E90-4D12-93B4-8E0C65C8A12D}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\\MpID
+DefaultDirName={autopf}\MpID
 DefaultGroupName=MpID
-OutputDir=..\\artifacts
+OutputDir=..\artifacts
 OutputBaseFilename=MpID-Setup
-SetupIconFile=..\\MpID\\Assets\\app.ico
-UninstallDisplayIcon={app}\\{#MyAppExeName}
+SetupIconFile=..\MpID\Assets\app.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
@@ -22,17 +22,17 @@ SolidCompression=yes
 PrivilegesRequired=admin
 
 [Languages]
-Name: "german"; MessagesFile: "compiler:Languages\\German.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Desktop-Verknüpfung erstellen"; GroupDescription: "Zusätzliche Symbole:"; Flags: unchecked
 
 [Files]
-Source: "..\\publish\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\\MpID"; Filename: "{app}\\{#MyAppExeName}"
-Name: "{autodesktop}\\MpID"; Filename: "{app}\\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{group}\MpID"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\MpID"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\\{#MyAppExeName}"; Description: "MpID starten"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "MpID starten"; Flags: nowait postinstall skipifsilent
