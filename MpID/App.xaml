@@ -5,6 +5,35 @@
     xmlns:controls="using:Microsoft.UI.Xaml.Controls">
     <Application.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FFF7F7F7"/>
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#FFE5E5E5"/>
+                    <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#FFECECEC"/>
+                    <SolidColorBrush x:Key="TabViewButtonBackground" Color="#FFF2F2F2"/>
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FF1A1A1A"/>
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#FF666666"/>
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#FF005FB8"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FF252525"/>
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#FF3A3A3A"/>
+                    <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#FF333333"/>
+                    <SolidColorBrush x:Key="TabViewButtonBackground" Color="#FF303030"/>
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFF5F5F5"/>
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#FFB8B8B8"/>
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#FF60CDFF"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FFF7F7F7"/>
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#FFE5E5E5"/>
+                    <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#FFECECEC"/>
+                    <SolidColorBrush x:Key="TabViewButtonBackground" Color="#FFF2F2F2"/>
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FF1A1A1A"/>
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#FF666666"/>
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#FF005FB8"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>
                 <controls:XamlControlsResources />
             </ResourceDictionary.MergedDictionaries>
