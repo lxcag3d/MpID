@@ -1,4 +1,8 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml.Media;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
@@ -257,7 +261,7 @@ public sealed partial class MainWindow : Window
             if (peaks.Count == 0) return;
             var width = Math.Max(1, WaveformCanvas.ActualWidth);
             var step = Math.Max(1, (int)Math.Ceiling(peaks.Count / Math.Max(1, width / 3)));
-            var brush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemControlForegroundAccentBrush"];
+            var brush = new SolidColorBrush(Microsoft.UI.Colors.SteelBlue);
             for (var i = 0; i < peaks.Count; i += step)
             {
                 var peak = peaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
@@ -501,11 +505,6 @@ public sealed partial class MainWindow : Window
     private void GoEditor_Click(object sender, RoutedEventArgs e) => Navigate("editor");
     private void GoConvert_Click(object sender, RoutedEventArgs e) => Navigate("convert");
 
-    protected override void OnClosed(Microsoft.UI.Xaml.WindowEventArgs args)
-    {
-        StopPlayback();
-        base.OnClosed(args);
-    }
 }
 
 public sealed class AudioEntry(string path)
