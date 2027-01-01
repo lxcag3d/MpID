@@ -40,7 +40,12 @@ public sealed partial class MainWindow : Window
 
     public MainWindow()
     {
+        // Ignore XAML's initial selection events while controls are being constructed.
+        _changingLanguage = true;
+        _changingTheme = true;
         InitializeComponent();
+        _changingLanguage = false;
+        _changingTheme = false;
         SettingsView.Loaded += SettingsView_Loaded;
         TrimStartSlider.Minimum = 0;
         TrimStartSlider.Maximum = 1000;
@@ -522,12 +527,12 @@ public sealed partial class MainWindow : Window
     private void SaveSettings_Click(object sender, RoutedEventArgs e) { _settings.FfmpegPath = FfmpegPathBox.Text.Trim(); SaveSettings(); UpdateFfmpegStatus(); }
     private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_changingLanguage || GetListView("LanguageCombo").SelectedItem is not ListViewItem item) return;
+        if (_changingLanguage || sender is not ListView list || list.SelectedItem is not ListViewItem item) return;
         _settings.Language = item.Tag?.ToString() ?? "auto"; SaveSettings(); ApplyLanguage();
     }
     private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_changingTheme || GetListView("ThemeCombo").SelectedItem is not ListViewItem item) return;
+        if (_changingTheme || sender is not ListView list || list.SelectedItem is not ListViewItem item) return;
         _settings.Theme = item.Tag?.ToString() ?? "default"; SaveSettings(); ApplyTheme();
     }
     private string ActiveLanguage()
