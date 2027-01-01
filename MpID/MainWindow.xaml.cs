@@ -645,7 +645,7 @@ public sealed partial class MainWindow : Window
         SetTextBlock("ConvertDescription", de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.");
         SetTextBlock("TrimTitle", de ? "Ausschnitt schneiden" : "Trim selection");
         SetTextBlock("TrimExportLabel", de ? "Ausschnitt exportieren" : "Export selection");
-        SetTextBlock("QualityNote", de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source); lossy source audio cannot be restored.";
+        SetTextBlock("QualityNote", de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source; lossy source audio cannot be restored.");
         SetTextBlock("ConvertAddLabel", de ? "Dateien hinzufügen" : "Add files");
         SetTextBlock("FfmpegBrowseLabel", de ? "FFmpeg suchen" : "Locate FFmpeg");
         SetTextBlock("ConvertButtonLabel", de ? "Auswahl konvertieren" : "Convert selected");
