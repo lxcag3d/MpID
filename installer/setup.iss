@@ -1,5 +1,5 @@
-#define MyAppName "MpID"
-#define MyAppVersion "1.0.0"
+#define MyAppName "MpID Studio"
+#define MyAppVersion "2.0.0"
 #define MyAppPublisher "MpID"
 #define MyAppExeName "MpID.exe"
 
@@ -9,9 +9,9 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\MpID
-DefaultGroupName=MpID
+DefaultGroupName=MpID Studio
 OutputDir=..\artifacts
-OutputBaseFilename=MpID-Setup
+OutputBaseFilename=MpID-Studio-Setup
 SetupIconFile=..\MpID\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed=x64compatible
@@ -22,6 +22,7 @@ SolidCompression=yes
 PrivilegesRequired=admin
 
 [Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 
 [Tasks]

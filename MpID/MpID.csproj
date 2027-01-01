@@ -22,5 +22,6 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="NAudio" Version="2.2.1" />
+    <None Update="Assets/app.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
