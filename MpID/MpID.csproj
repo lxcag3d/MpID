@@ -23,6 +23,6 @@
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <None Update="Assets/app.ico" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets/app.svg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="Assets/app.svg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
