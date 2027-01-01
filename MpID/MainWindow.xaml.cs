@@ -51,6 +51,8 @@ public sealed partial class MainWindow : Window
         _changingLanguage = true;
         _changingTheme = true;
         InitializeComponent();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
         _settingsFile = Path.Combine(_dataDirectory, "settings.json");
         Directory.CreateDirectory(_dataDirectory);
         _playbackTimer = DispatcherQueue.CreateTimer();
@@ -64,8 +66,6 @@ public sealed partial class MainWindow : Window
         RootLayout.Loaded -= RootLayout_Loaded;
 
         SettingsView.Loaded += SettingsView_Loaded;
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
         try
         {
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
@@ -437,7 +437,7 @@ public sealed partial class MainWindow : Window
             foreach (var arg in new[] { "-hide_banner", "-y", "-i", item.Path, "-filter_complex", filter, "-map", "[out]", "-c:a", "flac", output }) info.ArgumentList.Add(arg);
             using var process = Process.Start(info) ?? throw new InvalidOperationException("FFmpeg could not be started.");
             var error = await process.StandardError.ReadToEndAsync(); await process.WaitForExitAsync();
-            if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\\n').LastOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "FFmpeg failed.");
+            if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\n').LastOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "FFmpeg failed.");
             AddFile(output);
             GetTextBlock("EditorStatusText").Text = "Selection removed. Edited FLAC saved to: " + output;
             _selectionStart = 0; _selectionEnd = 1; UpdateTimelineSelection();
@@ -498,6 +498,13 @@ public sealed partial class MainWindow : Window
         if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         try
         {
+            if (_waveOut?.PlaybackState == PlaybackState.Paused)
+            {
+                _waveOut.Play();
+                _playbackTimer?.Start();
+                GetTextBlock("EditorStatusText").Text = "Resumed: " + item.Name;
+                return;
+            }
             StopPlayback();
             _audioReader = new AudioFileReader(item.Path);
             _waveOut = new WaveOutEvent();
