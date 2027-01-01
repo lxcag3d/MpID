@@ -422,7 +422,7 @@ public sealed partial class MainWindow : Window
         if (selected.Count == 0) { ConvertStatusText.Text = "Add or select audio files first."; return; }
         var ffmpeg = ResolveFfmpeg();
         if (ffmpeg is null) { ConvertStatusText.Text = "FFmpeg not found. Set its path in Settings."; return; }
-        var tag = (FormatCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mp3";
+        var tag = (FormatCombo.SelectedItem as ListViewItem)?.Tag?.ToString() ?? "mp3";
         var quality = QualityCombo.SelectedIndex;
         var outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "MpID Exports");
         Directory.CreateDirectory(outputDirectory);
@@ -549,7 +549,7 @@ public sealed partial class MainWindow : Window
         AppearanceTitle.Text = de ? "Darstellung und Sprache" : "Appearance and language";
         AudioToolsTitle.Text = de ? "Audio-Werkzeuge" : "Audio tools";
         FfmpegPathLabel.Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
-        EditorTrackCombo.Header = de ? "Ausgewählter Titel" : "Selected track";
+        EditorTrackHeader.Text = de ? "Ausgewählter Titel" : "Selected track";
         TitleBox.Header = de ? "Titel" : "Title";
         ArtistBox.Header = de ? "Interpret" : "Artist";
         AlbumBox.Header = de ? "Album" : "Album";
@@ -559,12 +559,12 @@ public sealed partial class MainWindow : Window
         TrackNumberBox.Header = de ? "Titelnummer" : "Track number";
         DiscNumberBox.Header = de ? "CD-Nummer" : "Disc number";
         OptimizeCheck.Content = de ? "Auf 500 × 500 zuschneiden" : "Crop to 500 × 500";
-        FormatCombo.Header = de ? "Ausgabeformat" : "Output format";
-        QualityCombo.Header = de ? "Kodierungsqualität" : "Encoding quality";
-        LanguageCombo.Header = de ? "App-Sprache" : "App language";
-        ThemeCombo.Header = de ? "App-Design" : "App theme";
+        FormatHeader.Text = de ? "Ausgabeformat" : "Output format";
+        QualityHeader.Text = de ? "Kodierungsqualität" : "Encoding quality";
+        LanguageHeader.Text = de ? "App-Sprache" : "App language";
+        ThemeHeader.Text = de ? "App-Design" : "App theme";
         FfmpegPathBox.PlaceholderText = de ? "ffmpeg.exe oder vollständiger Pfad" : "ffmpeg.exe or full path";
-        if (FormatCombo.Items.Count >= 8) { ((ComboBoxItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ComboBoxItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ComboBoxItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ComboBoxItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ComboBoxItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ComboBoxItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ComboBoxItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
+        if (FormatCombo.Items.Count >= 8) { ((ListViewItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ComboBoxItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ComboBoxItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ComboBoxItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ComboBoxItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ComboBoxItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ComboBoxItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
         if (QualityCombo.Items.Count >= 3) { ((ComboBoxItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ComboBoxItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ComboBoxItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
         SaveSettingsLabel.Text = de ? "Einstellungen speichern" : "Save settings";
         _changingLanguage = false;
