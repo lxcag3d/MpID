@@ -1,43 +1,88 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using NAudio.Wave;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.Json;
+using TagLib;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
-using TagLib;
-using Windows.Graphics.Imaging;
-using Windows.Storage.Streams;
 
 namespace MpID;
 
 public sealed partial class MainWindow : Window
 {
     private readonly ObservableCollection<AudioEntry> _files = new();
+    private readonly ObservableCollection<string> _projects = new();
+    private readonly string _dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MpID");
+    private readonly string _settingsFile;
+    private AppSettings _settings = new();
     private byte[]? _coverBytes;
+    private AudioFileReader? _audioReader;
+    private WaveOutEvent? _waveOut;
+    private DispatcherQueueTimer? _playbackTimer;
+    private string? _currentProjectPath;
+    private bool _changingLanguage;
+    private bool _changingTheme;
 
     public MainWindow()
     {
         InitializeComponent();
-        FilesList.ItemsSource = _files;
-        try { AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")); } catch { }
+        _settingsFile = Path.Combine(_dataDirectory, "settings.json");
+        Directory.CreateDirectory(_dataDirectory);
+        LoadSettings();
+        LibraryList.ItemsSource = _files;
+        RecentList.ItemsSource = _files;
+        EditorTrackCombo.ItemsSource = _files;
+        ConvertList.ItemsSource = _files;
+        ProjectList.ItemsSource = _projects;
+        ApplyLanguage();
+        ApplyTheme();
+        RefreshOverview();
+        UpdateFfmpegStatus();
+        RootNav.SelectedItem = RootNav.MenuItems[0];
+        _playbackTimer = DispatcherQueue.CreateTimer();
+        _playbackTimer.Interval = TimeSpan.FromMilliseconds(250);
+        _playbackTimer.Tick += (_, _) => UpdatePlaybackPosition();
+        try { AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")); } catch { }
+    }
+
+    private void RootNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        var tag = args.SelectedItemContainer?.Tag?.ToString() ?? "home";
+        HomeView.Visibility = tag == "home" ? Visibility.Visible : Visibility.Collapsed;
+        LibraryView.Visibility = tag == "library" ? Visibility.Visible : Visibility.Collapsed;
+        EditorView.Visibility = tag == "editor" ? Visibility.Visible : Visibility.Collapsed;
+        ConvertView.Visibility = tag == "convert" ? Visibility.Visible : Visibility.Collapsed;
+        ProjectsView.Visibility = tag == "projects" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsView.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Navigate(string tag)
+    {
+        foreach (var item in RootNav.MenuItems.OfType<NavigationViewItem>().Concat(RootNav.FooterMenuItems.OfType<NavigationViewItem>()))
+            if (item.Tag?.ToString() == tag) { RootNav.SelectedItem = item; return; }
     }
 
     private async void AddFiles_Click(object sender, RoutedEventArgs e)
     {
         var picker = new FileOpenPicker();
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
-        picker.FileTypeFilter.Add(".mp3");
+        foreach (var ext in new[] { ".mp3", ".wav", ".flac", ".m4a", ".aac", ".wma", ".ogg", ".opus", ".aiff", ".ape" }) picker.FileTypeFilter.Add(ext);
         var selected = await picker.PickMultipleFilesAsync();
         foreach (var file in selected) AddFile(file.Path);
+        RefreshOverview();
     }
 
     private void AddFile(string path)
     {
-        if (!System.IO.Path.GetExtension(path).Equals(".mp3", StringComparison.OrdinalIgnoreCase) ||
-            _files.Any(x => x.Path.Equals(path, StringComparison.OrdinalIgnoreCase))) return;
-
+        if (_files.Any(x => x.Path.Equals(path, StringComparison.OrdinalIgnoreCase))) return;
         var entry = new AudioEntry(path);
         try
         {
@@ -45,22 +90,24 @@ public sealed partial class MainWindow : Window
             entry.Title = audio.Tag.Title ?? "";
             entry.Artist = audio.Tag.Performers.FirstOrDefault() ?? "";
             entry.Album = audio.Tag.Album ?? "";
-            if (audio.Tag.Pictures.Length > 0 && _coverBytes is null)
-                _coverBytes = audio.Tag.Pictures[0].Data.Data;
+            entry.AlbumArtist = audio.Tag.AlbumArtists.FirstOrDefault() ?? "";
+            entry.Genre = audio.Tag.Genres.FirstOrDefault() ?? "";
+            entry.Year = audio.Tag.Year;
+            entry.Track = audio.Tag.Track;
+            entry.Disc = audio.Tag.Disc;
+            entry.Duration = audio.Properties.Duration;
+            if (audio.Tag.Pictures.Length > 0) entry.Cover = audio.Tag.Pictures[0].Data.Data;
         }
-        catch (Exception ex) { StatusText.Text = $"Metadaten konnten nicht gelesen werden: {ex.Message}"; }
-
-        if (string.IsNullOrWhiteSpace(entry.Title) || string.IsNullOrWhiteSpace(entry.Artist))
+        catch { }
+        if (string.IsNullOrWhiteSpace(entry.Title))
         {
-            var parsed = ParseName(System.IO.Path.GetFileNameWithoutExtension(path));
-            if (string.IsNullOrWhiteSpace(entry.Title)) entry.Title = parsed.Title;
+            var parsed = ParseName(Path.GetFileNameWithoutExtension(path));
+            entry.Title = parsed.Title;
             if (string.IsNullOrWhiteSpace(entry.Artist)) entry.Artist = parsed.Artist;
         }
-
         _files.Add(entry);
-        FilesList.SelectedItem = entry;
-        UpdateCount();
-        if (_coverBytes is not null) _ = ShowCoverAsync(_coverBytes);
+        RefreshOverview();
+        if (entry.Cover is not null && _files.Count == 1) { _coverBytes = entry.Cover; _ = ShowCoverAsync(_coverBytes); }
     }
 
     private static (string Artist, string Title) ParseName(string name)
@@ -70,43 +117,43 @@ public sealed partial class MainWindow : Window
         return separator >= 0 ? (name[..separator].Trim(), name[(separator + 3)..].Trim()) : ("", name.Trim());
     }
 
-    private void FilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void RefreshOverview()
     {
-        var selected = FilesList.SelectedItems.Cast<AudioEntry>().ToList();
-        if (selected.Count == 1)
+        TrackCountText.Text = $"{_files.Count} {(_settings.Language == "de" ? "Titel" : "tracks")}";
+        ProjectCountText.Text = $"{_projects.Count} {(_settings.Language == "de" ? "Projekte" : "projects")}";
+        FileCountPlaceholder();
+    }
+    private void FileCountPlaceholder() { }
+
+    private void LibraryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (LibraryList.SelectedItems.Count == 1)
         {
-            var item = selected[0];
-            TitleBox.Text = item.Title;
-            ArtistBox.Text = item.Artist;
-            AlbumBox.Text = item.Album;
-            try
-            {
-                using var f = TagLib.File.Create(item.Path);
-                if (f.Tag.Pictures.Length > 0)
-                {
-                    _coverBytes = f.Tag.Pictures[0].Data.Data;
-                    _ = ShowCoverAsync(_coverBytes);
-                }
-                else { _coverBytes = null; CoverPreview.Source = null; }
-            }
-            catch { }
-        }
-        else if (selected.Count > 1)
-        {
-            TitleBox.Text = "";
-            StatusText.Text = $"{selected.Count} Dateien ausgewählt – Titel bleiben individuell.";
+            EditorTrackCombo.SelectedItem = LibraryList.SelectedItem;
+            Navigate("editor");
         }
     }
 
-    private async void ChooseCover_Click(object sender, RoutedEventArgs e)
+    private void RecentList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var picker = new FileOpenPicker();
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
-        foreach (var ext in new[] { ".jpg", ".jpeg", ".png", ".webp" }) picker.FileTypeFilter.Add(ext);
-        var file = await picker.PickSingleFileAsync();
-        if (file is null) return;
-        _coverBytes = await System.IO.File.ReadAllBytesAsync(file.Path);
-        await ShowCoverAsync(_coverBytes);
+        if (RecentList.SelectedItem is AudioEntry entry) { EditorTrackCombo.SelectedItem = entry; Navigate("editor"); }
+    }
+
+    private void EditorTrackCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (EditorTrackCombo.SelectedItem is not AudioEntry item) return;
+        TitleBox.Text = item.Title;
+        ArtistBox.Text = item.Artist;
+        AlbumBox.Text = item.Album;
+        AlbumArtistBox.Text = item.AlbumArtist;
+        GenreBox.Text = item.Genre;
+        YearBox.Value = item.Year;
+        TrackNumberBox.Value = item.Track;
+        DiscNumberBox.Value = item.Disc;
+        _coverBytes = item.Cover;
+        if (_coverBytes is not null) _ = ShowCoverAsync(_coverBytes); else CoverPreview.Source = null;
+        EditorStatusText.Text = item.Name;
+        DrawWaveform(item.Path);
     }
 
     private async Task ShowCoverAsync(byte[] bytes)
@@ -118,165 +165,346 @@ public sealed partial class MainWindow : Window
             await bitmap.SetSourceAsync(stream.AsRandomAccessStream());
             CoverPreview.Source = bitmap;
         }
-        catch { StatusText.Text = "Das Coverbild konnte nicht angezeigt werden."; }
+        catch { EditorStatusText.Text = "Cover image could not be decoded."; }
     }
 
-    private void ParseFilename_Click(object sender, RoutedEventArgs e)
+    private async void ChooseCover_Click(object sender, RoutedEventArgs e)
     {
-        var selected = SelectedOrAll();
-        foreach (var file in selected)
-        {
-            var parsed = ParseName(System.IO.Path.GetFileNameWithoutExtension(file.Path));
-            if (string.IsNullOrWhiteSpace(file.Title)) file.Title = parsed.Title;
-            if (string.IsNullOrWhiteSpace(file.Artist)) file.Artist = parsed.Artist;
-        }
-        if (selected.Count == 1)
-        {
-            TitleBox.Text = selected[0].Title;
-            ArtistBox.Text = selected[0].Artist;
-        }
-        StatusText.Text = $"Dateinamen für {selected.Count} Datei(en) ausgewertet.";
+        var picker = new FileOpenPicker();
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
+        foreach (var ext in new[] { ".jpg", ".jpeg", ".png", ".webp" }) picker.FileTypeFilter.Add(ext);
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+        _coverBytes = await File.ReadAllBytesAsync(file.Path);
+        await ShowCoverAsync(_coverBytes);
     }
 
-    private async void Save_Click(object sender, RoutedEventArgs e)
+    private async void SaveTags_Click(object sender, RoutedEventArgs e)
     {
-        var selected = FilesList.SelectedItems.Cast<AudioEntry>().ToList();
-        var targets = selected.Count > 0 ? selected : _files.ToList();
-        if (targets.Count == 0) { StatusText.Text = "Bitte zuerst MP3-Dateien hinzufügen."; return; }
-
-        var applyCommon = ApplyAllCheck.IsChecked == true;
-        var single = selected.Count == 1;
-        var title = TitleBox.Text?.Trim() ?? "";
-        var artist = ArtistBox.Text?.Trim() ?? "";
-        var album = AlbumBox.Text?.Trim() ?? "";
-        var cover = _coverBytes;
-
+        var selected = EditorTrackCombo.SelectedItem as AudioEntry;
+        if (selected is null) { EditorStatusText.Text = "Choose a track first."; return; }
         try
         {
-            SaveProgress.Value = 0;
-            if (cover is not null && OptimizeCheck.IsChecked == true)
-                cover = await OptimizeCoverAsync(cover);
-
-            for (var i = 0; i < targets.Count; i++)
+            var cover = _coverBytes;
+            if (cover is not null && OptimizeCheck.IsChecked == true) cover = await OptimizeCoverAsync(cover);
+            await Task.Run(() =>
             {
-                var item = targets[i];
-                var writeTitle = single && !string.IsNullOrWhiteSpace(title);
-                var writeArtist = !string.IsNullOrWhiteSpace(artist) && (single || applyCommon);
-                var writeAlbum = !string.IsNullOrWhiteSpace(album) && (single || applyCommon);
-                await Task.Run(() =>
-                {
-                    using var audio = TagLib.File.Create(item.Path);
-                    if (writeTitle) audio.Tag.Title = title;
-                    if (writeArtist) audio.Tag.Performers = new[] { artist };
-                    if (writeAlbum) audio.Tag.Album = album;
-                    if (cover is not null && (single || applyCommon))
-                        audio.Tag.Pictures = new IPicture[] { new Picture(new ByteVector(cover)) { Type = PictureType.FrontCover, MimeType = "image/jpeg", Description = "Front cover" } };
-                    audio.Save();
-                });
-
-                if (writeTitle) item.Title = title;
-                if (writeArtist) item.Artist = artist;
-                if (writeAlbum) item.Album = album;
-                SaveProgress.Value = (i + 1) * 100.0 / targets.Count;
-                StatusText.Text = $"Speichere {i + 1} von {targets.Count}…";
-            }
-            StatusText.Text = $"Fertig – {targets.Count} Datei(en) gespeichert.";
+                using var audio = TagLib.File.Create(selected.Path);
+                audio.Tag.Title = TitleBox.Text.Trim();
+                audio.Tag.Performers = SplitPeople(ArtistBox.Text);
+                audio.Tag.Album = AlbumBox.Text.Trim();
+                audio.Tag.AlbumArtists = SplitPeople(AlbumArtistBox.Text);
+                audio.Tag.Genres = SplitPeople(GenreBox.Text);
+                audio.Tag.Year = (uint)Math.Clamp(YearBox.Value, 0, 9999);
+                audio.Tag.Track = (uint)Math.Clamp(TrackNumberBox.Value, 0, 999);
+                audio.Tag.Disc = (uint)Math.Clamp(DiscNumberBox.Value, 0, 99);
+                if (cover is not null) audio.Tag.Pictures = new IPicture[] { new Picture(new ByteVector(cover)) { Type = PictureType.FrontCover, MimeType = "image/jpeg", Description = "Front cover" } };
+                audio.Save();
+            });
+            selected.Title = TitleBox.Text.Trim(); selected.Artist = ArtistBox.Text.Trim(); selected.Album = AlbumBox.Text.Trim();
+            selected.AlbumArtist = AlbumArtistBox.Text.Trim(); selected.Genre = GenreBox.Text.Trim();
+            selected.Year = (uint)Math.Clamp(YearBox.Value, 0, 9999); selected.Track = (uint)Math.Clamp(TrackNumberBox.Value, 0, 999); selected.Disc = (uint)Math.Clamp(DiscNumberBox.Value, 0, 99); selected.Cover = cover;
+            EditorStatusText.Text = "Tags saved successfully.";
+            RefreshOverview();
         }
-        catch (Exception ex) { StatusText.Text = "Fehler beim Speichern: " + ex.Message; }
+        catch (Exception ex) { EditorStatusText.Text = "Save failed: " + ex.Message; }
     }
+
+    private static string[] SplitPeople(string value) => value.Split(new[] { ';', ',' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
     private static async Task<byte[]> OptimizeCoverAsync(byte[] bytes)
     {
         using var input = new InMemoryRandomAccessStream();
-        using (var writer = new DataWriter(input))
-        {
-            writer.WriteBytes(bytes);
-            await writer.StoreAsync();
-            await writer.FlushAsync();
-            writer.DetachStream();
-        }
+        using (var writer = new DataWriter(input)) { writer.WriteBytes(bytes); await writer.StoreAsync(); await writer.FlushAsync(); writer.DetachStream(); }
         input.Seek(0);
-
         var decoder = await BitmapDecoder.CreateAsync(input);
         var side = Math.Min(decoder.PixelWidth, decoder.PixelHeight);
-        var transform = new BitmapTransform
-        {
-            Bounds = new BitmapBounds
-            {
-                X = (decoder.PixelWidth - side) / 2,
-                Y = (decoder.PixelHeight - side) / 2,
-                Width = side,
-                Height = side
-            },
-            ScaledWidth = 500,
-            ScaledHeight = 500
-        };
-        var pixels = await decoder.GetPixelDataAsync(
-            BitmapPixelFormat.Bgra8,
-            BitmapAlphaMode.Ignore,
-            transform,
-            ExifOrientationMode.IgnoreExifOrientation,
-            ColorManagementMode.DoNotColorManage);
-
+        var transform = new BitmapTransform { Bounds = new BitmapBounds { X = (decoder.PixelWidth - side) / 2, Y = (decoder.PixelHeight - side) / 2, Width = side, Height = side }, ScaledWidth = 500, ScaledHeight = 500 };
+        var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, transform, ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
         using var output = new InMemoryRandomAccessStream();
         var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, output);
-        encoder.SetPixelData(
-            BitmapPixelFormat.Bgra8,
-            BitmapAlphaMode.Ignore,
-            500,
-            500,
-            decoder.DpiX,
-            decoder.DpiY,
-            pixels.DetachPixelData());
+        encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, 500, 500, decoder.DpiX, decoder.DpiY, pixels.DetachPixelData());
         await encoder.FlushAsync();
-
-        var result = new byte[output.Size];
-        output.Seek(0);
-        using var reader = new DataReader(output);
-        await reader.LoadAsync((uint)output.Size);
-        reader.ReadBytes(result);
-        return result;
+        var result = new byte[output.Size]; output.Seek(0); using var reader = new DataReader(output); await reader.LoadAsync((uint)output.Size); reader.ReadBytes(result); return result;
     }
 
-    private List<AudioEntry> SelectedOrAll() =>
-        FilesList.SelectedItems.Count > 0 ? FilesList.SelectedItems.Cast<AudioEntry>().ToList() : _files.ToList();
-
-    private void UpdateCount() => FileCountText.Text = _files.Count.ToString();
-
-    private void Clear_Click(object sender, RoutedEventArgs e)
+    private void ParseFilename_Click(object sender, RoutedEventArgs e)
     {
+        if (EditorTrackCombo.SelectedItem is not AudioEntry item) return;
+        var parsed = ParseName(Path.GetFileNameWithoutExtension(item.Path));
+        if (!string.IsNullOrWhiteSpace(parsed.Artist)) ArtistBox.Text = parsed.Artist;
+        TitleBox.Text = parsed.Title;
+        EditorStatusText.Text = "Filename parsed.";
+    }
+
+    private void DrawWaveform(string path)
+    {
+        WaveformCanvas.Children.Clear();
+        try
+        {
+            using var reader = new AudioFileReader(path);
+            var channels = reader.WaveFormat.Channels;
+            var samples = new float[8192 * channels];
+            var peaks = new List<float>();
+            while (true)
+            {
+                var read = reader.Read(samples, 0, samples.Length);
+                if (read == 0) break;
+                float peak = 0;
+                for (var i = 0; i < read; i++) peak = Math.Max(peak, Math.Abs(samples[i]));
+                peaks.Add(peak);
+            }
+            if (peaks.Count == 0) return;
+            var width = Math.Max(1, WaveformCanvas.ActualWidth);
+            var step = Math.Max(1, (int)Math.Ceiling(peaks.Count / Math.Max(1, width / 3)));
+            var brush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["SystemControlForegroundAccentBrush"];
+            for (var i = 0; i < peaks.Count; i += step)
+            {
+                var peak = peaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
+                var height = Math.Max(2, peak * 88);
+                var rect = new Rectangle { Width = 2, Height = height, Fill = brush, RadiusX = 1, RadiusY = 1 };
+                Canvas.SetLeft(rect, (i / (double)peaks.Count) * width);
+                Canvas.SetTop(rect, (100 - height) / 2);
+                WaveformCanvas.Children.Add(rect);
+            }
+        }
+        catch { EditorStatusText.Text = "Waveform preview is unavailable for this codec."; }
+    }
+
+    private void WaveformCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (EditorTrackCombo.SelectedItem is AudioEntry item) DrawWaveform(item.Path);
+    }
+
+    private void Play_Click(object sender, RoutedEventArgs e)
+    {
+        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { EditorStatusText.Text = "Choose a track first."; return; }
+        try
+        {
+            StopPlayback();
+            _audioReader = new AudioFileReader(item.Path);
+            _waveOut = new WaveOutEvent();
+            _waveOut.Init(_audioReader);
+            _waveOut.Play();
+            _playbackTimer?.Start();
+            EditorStatusText.Text = "Playing: " + item.Name;
+        }
+        catch (Exception ex) { StopPlayback(); EditorStatusText.Text = "Playback unavailable: " + ex.Message; }
+    }
+
+    private void Stop_Click(object sender, RoutedEventArgs e) { StopPlayback(); EditorStatusText.Text = "Playback stopped."; }
+    private void StopPlayback()
+    {
+        _playbackTimer?.Stop();
+        _waveOut?.Stop();
+        _waveOut?.Dispose(); _waveOut = null;
+        _audioReader?.Dispose(); _audioReader = null;
+    }
+    private void UpdatePlaybackPosition()
+    {
+        if (_audioReader is not null && _audioReader.Position >= _audioReader.Length) StopPlayback();
+    }
+
+    private void GoEditor_Click(object sender, RoutedEventArgs e) => Navigate("editor");
+    private void GoConvert_Click(object sender, RoutedEventArgs e) => Navigate("convert");
+    private void RemoveSelected_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var item in LibraryList.SelectedItems.Cast<AudioEntry>().ToList()) _files.Remove(item);
+        RefreshOverview();
+    }
+
+    private void NewProject_Click(object sender, RoutedEventArgs e)
+    {
+        _currentProjectPath = null;
         _files.Clear();
         _coverBytes = null;
-        CoverPreview.Source = null;
-        TitleBox.Text = ArtistBox.Text = AlbumBox.Text = "";
-        UpdateCount();
-        StatusText.Text = "Liste geleert.";
+        RefreshOverview();
+        Navigate("projects");
     }
 
-    private void FilesList_DragOver(object sender, DragEventArgs e) =>
-        e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
-
-    private async void FilesList_Drop(object sender, DragEventArgs e)
+    private async void OpenProject_Click(object sender, RoutedEventArgs e)
     {
-        if (!e.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems)) return;
-        var items = await e.DataView.GetStorageItemsAsync();
-        foreach (var item in items)
-            if (item is StorageFile file) AddFile(file.Path);
+        var picker = new FileOpenPicker(); InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this)); picker.FileTypeFilter.Add(".mpidproj");
+        var file = await picker.PickSingleFileAsync(); if (file is null) return;
+        try
+        {
+            var project = JsonSerializer.Deserialize<ProjectDocument>(await File.ReadAllTextAsync(file.Path)) ?? new ProjectDocument();
+            _files.Clear(); foreach (var path in project.Files.Where(File.Exists)) AddFile(path);
+            _currentProjectPath = file.Path;
+            if (!_projects.Contains(file.Path)) _projects.Add(file.Path);
+            RefreshOverview(); Navigate("library");
+        }
+        catch (Exception ex) { EditorStatusText.Text = "Could not open project: " + ex.Message; }
     }
 
-    private void Cover_DragOver(object sender, DragEventArgs e) =>
-        e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
-
-    private async void Cover_Drop(object sender, DragEventArgs e)
+    private async void SaveProject_Click(object sender, RoutedEventArgs e)
     {
-        if (!e.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems)) return;
-        var items = await e.DataView.GetStorageItemsAsync();
-        var file = items.OfType<StorageFile>().FirstOrDefault(f =>
-            new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(System.IO.Path.GetExtension(f.Path).ToLowerInvariant()));
-        if (file is null) return;
-        _coverBytes = await System.IO.File.ReadAllBytesAsync(file.Path);
-        await ShowCoverAsync(_coverBytes);
-        StatusText.Text = "Cover-Bild geladen.";
+        if (string.IsNullOrWhiteSpace(_currentProjectPath))
+        {
+            var picker = new FileSavePicker(); InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this)); picker.SuggestedFileName = "My MpID Project"; picker.FileTypeChoices.Add("MpID project", new List<string> { ".mpidproj" });
+            var file = await picker.PickSaveFileAsync(); if (file is null) return; _currentProjectPath = file.Path;
+        }
+        try
+        {
+            var project = new ProjectDocument { Name = Path.GetFileNameWithoutExtension(_currentProjectPath), Files = _files.Select(x => x.Path).ToList(), Updated = DateTimeOffset.Now };
+            await File.WriteAllTextAsync(_currentProjectPath, JsonSerializer.Serialize(project, new JsonSerializerOptions { WriteIndented = true }));
+            if (!_projects.Contains(_currentProjectPath)) _projects.Add(_currentProjectPath);
+            RefreshOverview(); EditorStatusText.Text = "Project saved.";
+        }
+        catch (Exception ex) { EditorStatusText.Text = "Project save failed: " + ex.Message; }
+    }
+
+    private async void ProjectList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ProjectList.SelectedItem is not string path || !File.Exists(path)) return;
+        try
+        {
+            var project = JsonSerializer.Deserialize<ProjectDocument>(await File.ReadAllTextAsync(path));
+            if (project is null) return;
+            _files.Clear(); foreach (var file in project.Files.Where(File.Exists)) AddFile(file);
+            _currentProjectPath = path; RefreshOverview(); Navigate("library");
+        }
+        catch { }
+    }
+
+    private async void Convert_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = ConvertList.SelectedItems.Cast<AudioEntry>().ToList();
+        if (selected.Count == 0) selected = _files.ToList();
+        if (selected.Count == 0) { ConvertStatusText.Text = "Add or select audio files first."; return; }
+        var ffmpeg = ResolveFfmpeg();
+        if (ffmpeg is null) { ConvertStatusText.Text = "FFmpeg not found. Set its path in Settings."; return; }
+        var tag = (FormatCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mp3";
+        var quality = QualityCombo.SelectedIndex;
+        var outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "MpID Exports");
+        Directory.CreateDirectory(outputDirectory);
+        ConvertProgress.Value = 0;
+        for (var i = 0; i < selected.Count; i++)
+        {
+            var item = selected[i];
+            var output = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(item.Path) + "." + tag);
+            var codecArgs = tag switch
+            {
+                "wav" => "-c:a pcm_s24le",
+                "flac" => "-c:a flac -compression_level 8",
+                "mp3" => quality == 2 ? "-c:a libmp3lame -b:a 320k" : quality == 0 ? "-c:a libmp3lame -b:a 128k" : "-c:a libmp3lame -q:a 2",
+                "aac" or "m4a" => quality == 2 ? "-c:a alac" : quality == 0 ? "-c:a aac -b:a 128k" : "-c:a aac -b:a 256k",
+                "ogg" => quality == 2 ? "-c:a flac" : quality == 0 ? "-c:a libvorbis -q:a 3" : "-c:a libvorbis -q:a 6",
+                "opus" => quality == 0 ? "-c:a libopus -b:a 64k" : "-c:a libopus -b:a 160k",
+                "wma" => "-c:a wmav2 -b:a 192k",
+                _ => "-c:a copy"
+            };
+            var args = $"-hide_banner -y -i \"{item.Path}\" -map_metadata 0 {codecArgs} \"{output}\"";
+            try
+            {
+                using var process = new Process { StartInfo = new ProcessStartInfo { FileName = ffmpeg, Arguments = args, UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true } };
+                process.Start(); var error = await process.StandardError.ReadToEndAsync(); await process.WaitForExitAsync();
+                if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\n').LastOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? "FFmpeg failed.");
+                ConvertStatusText.Text = $"Converted {i + 1}/{selected.Count}: {Path.GetFileName(output)}";
+            }
+            catch (Exception ex) { ConvertStatusText.Text = $"Conversion failed: {ex.Message}"; }
+            ConvertProgress.Value = (i + 1) * 100.0 / selected.Count;
+        }
+        ConvertStatusText.Text = $"Finished. Output: {outputDirectory}";
+    }
+
+    private string? ResolveFfmpeg()
+    {
+        var configured = _settings.FfmpegPath;
+        if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured)) return configured;
+        var bundled = Path.Combine(AppContext.BaseDirectory, "Tools", "ffmpeg.exe");
+        if (File.Exists(bundled)) return bundled;
+        var path = Environment.GetEnvironmentVariable("PATH")?.Split(Path.PathSeparator).Select(x => Path.Combine(x, "ffmpeg.exe")).FirstOrDefault(File.Exists);
+        return path;
+    }
+
+    private async void BrowseFfmpeg_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FileOpenPicker(); InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this)); picker.FileTypeFilter.Add(".exe");
+        var file = await picker.PickSingleFileAsync(); if (file is null) return;
+        FfmpegPathBox.Text = file.Path; _settings.FfmpegPath = file.Path; SaveSettings(); UpdateFfmpegStatus();
+    }
+
+    private void UpdateFfmpegStatus() => FfmpegStatusText.Text = ResolveFfmpeg() is null ? "FFmpeg not configured" : "FFmpeg ready";
+    private void LoadSettings()
+    {
+        try { if (File.Exists(_settingsFile)) _settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsFile)) ?? new(); } catch { }
+        FfmpegPathBox.Text = _settings.FfmpegPath ?? "";
+        var lang = _settings.Language ?? "auto";
+        LanguageCombo.SelectedIndex = lang == "en" ? 1 : lang == "de" ? 2 : 0;
+        ThemeCombo.SelectedIndex = _settings.Theme == "light" ? 1 : _settings.Theme == "dark" ? 2 : 0;
+    }
+    private void SaveSettings() { Directory.CreateDirectory(_dataDirectory); File.WriteAllText(_settingsFile, JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true })); }
+    private void SaveSettings_Click(object sender, RoutedEventArgs e) { _settings.FfmpegPath = FfmpegPathBox.Text.Trim(); SaveSettings(); UpdateFfmpegStatus(); }
+    private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_changingLanguage || LanguageCombo.SelectedItem is not ComboBoxItem item) return;
+        _settings.Language = item.Tag?.ToString() ?? "auto"; SaveSettings(); ApplyLanguage();
+    }
+    private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_changingTheme || ThemeCombo.SelectedItem is not ComboBoxItem item) return;
+        _settings.Theme = item.Tag?.ToString() ?? "default"; SaveSettings(); ApplyTheme();
+    }
+    private string ActiveLanguage()
+    {
+        if (_settings.Language is "en" or "de") return _settings.Language;
+        var windows = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return windows == "de" ? "de" : "en";
+    }
+    private void ApplyTheme()
+    {
+        var theme = _settings.Theme switch { "light" => ElementTheme.Light, "dark" => ElementTheme.Dark, _ => ElementTheme.Default };
+        RootNav.RequestedTheme = theme;
+    }
+    private void ApplyLanguage()
+    {
+        var de = ActiveLanguage() == "de";
+        _changingLanguage = true;
+        BrandSubtitle.Text = de ? "Audio-Arbeitsbereich" : "Audio workspace";
+        HomeTitle.Text = de ? "Dein Audio-Arbeitsbereich" : "Your audio workspace";
+        HomeDescription.Text = de ? "Metadaten verwalten, Audio bearbeiten und Formate konvertieren." : "Manage metadata, edit audio and convert formats in one place.";
+        QuickAddTitle.Text = de ? "Audiodateien hinzufügen" : "Add audio files";
+        QuickProjectTitle.Text = de ? "Neues Projekt" : "New project";
+        QuickConvertTitle.Text = de ? "Audio konvertieren" : "Convert audio";
+        RecentTitle.Text = de ? "Zuletzt hinzugefügt" : "Recently added";
+        OverviewTitle.Text = de ? "Bibliotheksübersicht" : "Library overview";
+        TipTitle.Text = de ? "Hinweis zur Qualität" : "A note about quality";
+        TipText.Text = de ? "Verlustfreie Formate erhalten das dekodierte Quellaudio. Bereits entfernte Informationen aus verlustbehafteten Dateien lassen sich nicht wiederherstellen." : "Lossless formats preserve the decoded source audio. Converting a lossy file to a lossless format cannot restore information that was already removed.";
+        LibraryTitle.Text = de ? "Mediathek" : "Library";
+        LibraryDescription.Text = de ? "Deine importierten Audiodateien." : "Your imported audio files.";
+        EditorTitle.Text = de ? "Audio-Editor" : "Audio editor";
+        EditorDescription.Text = de ? "Tags bearbeiten und die Audio-Wellenform ansehen." : "Edit tags and inspect the audio waveform.";
+        PlayLabel.Text = de ? "Wiedergabe" : "Play";
+        StopLabel.Text = de ? "Stopp" : "Stop";
+        WaveformTitle.Text = de ? "Wellenform-Vorschau" : "Waveform preview";
+        CoverButtonLabel.Text = de ? "Cover auswählen" : "Choose cover";
+        ParseLabel.Text = de ? "Dateiname auswerten" : "Parse filename";
+        SaveTagsLabel.Text = de ? "Tags speichern" : "Save tags";
+        ConvertTitle.Text = de ? "Audiokonverter" : "Audio converter";
+        ConvertDescription.Text = de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.";
+        QualityNote.Text = de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source; lossy source audio cannot be restored.";
+        ConvertAddLabel.Text = de ? "Dateien hinzufügen" : "Add files";
+        FfmpegBrowseLabel.Text = de ? "FFmpeg suchen" : "Locate FFmpeg";
+        ConvertButtonLabel.Text = de ? "Auswahl konvertieren" : "Convert selected";
+        ProjectsTitle.Text = de ? "Projekte" : "Projects";
+        ProjectsDescription.Text = de ? "Dateilisten und Bearbeitungssitzungen als MpID-Projekte speichern." : "Save track lists and editing sessions as MpID projects.";
+        SettingsTitle.Text = de ? "Einstellungen" : "Settings";
+        SettingsDescription.Text = de ? "MpID Studio anpassen." : "Personalize MpID Studio.";
+        AppearanceTitle.Text = de ? "Darstellung und Sprache" : "Appearance and language";
+        AudioToolsTitle.Text = de ? "Audio-Werkzeuge" : "Audio tools";
+        FfmpegPathLabel.Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
+        SaveSettingsLabel.Text = de ? "Einstellungen speichern" : "Save settings";
+        _changingLanguage = false;
+    }
+
+    private void GoEditor_Click(object sender, RoutedEventArgs e) => Navigate("editor");
+    private void GoConvert_Click(object sender, RoutedEventArgs e) => Navigate("convert");
+
+    protected override void OnClosed(Microsoft.UI.Xaml.WindowEventArgs args)
+    {
+        StopPlayback();
+        base.OnClosed(args);
     }
 }
 
@@ -284,7 +512,17 @@ public sealed class AudioEntry(string path)
 {
     public string Path { get; } = path;
     public string Name => System.IO.Path.GetFileName(Path);
+    public string Format => System.IO.Path.GetExtension(Path).TrimStart('.').ToUpperInvariant();
     public string Title { get; set; } = "";
     public string Artist { get; set; } = "";
     public string Album { get; set; } = "";
+    public string AlbumArtist { get; set; } = "";
+    public string Genre { get; set; } = "";
+    public uint Year { get; set; }
+    public uint Track { get; set; }
+    public uint Disc { get; set; }
+    public TimeSpan Duration { get; set; }
+    public byte[]? Cover { get; set; }
 }
+public sealed class AppSettings { public string? Language { get; set; } = "auto"; public string? Theme { get; set; } = "default"; public string? FfmpegPath { get; set; } }
+public sealed class ProjectDocument { public string Name { get; set; } = "New project"; public List<string> Files { get; set; } = new(); public DateTimeOffset Updated { get; set; } = DateTimeOffset.Now; }

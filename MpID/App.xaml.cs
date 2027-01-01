@@ -21,12 +21,11 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            var directory = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MpID");
-            System.IO.Directory.CreateDirectory(directory);
-            var logPath = System.IO.Path.Combine(directory, "startup-error.txt");
-            System.IO.File.WriteAllText(logPath, ex.ToString());
-            MessageBoxW(0, $"MpID konnte nicht gestartet werden.\n\nFehlerdetails wurden gespeichert unter:\n{logPath}\n\n{ex.GetType().FullName}: {ex.Message}", "MpID – Startfehler", 0x10);
+            var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MpID");
+            Directory.CreateDirectory(directory);
+            var logPath = Path.Combine(directory, "startup-error.txt");
+            File.WriteAllText(logPath, ex.ToString());
+            MessageBoxW(0, $"MpID konnte nicht gestartet werden.\n\n{ex.Message}\n\n{logPath}", "MpID – Startfehler", 0x10);
         }
     }
 }

@@ -1,26 +1,22 @@
-# MpID
+# MpID Studio
 
-**MP3-Metadaten bearbeiten. Cover einbetten. Einfach.**
-
-MpID ist eine native Windows-11-Desktop-App zum Bearbeiten von ID3-Tags und Einbetten von Coverbildern – einzeln oder stapelweise. Der Schwerpunkt liegt auf sauber gepflegten Spotify-Local-Files-Metadaten.
+A native WinUI 3 audio workspace for Windows.
 
 ## Features
+- Fluent WinUI 3 NavigationView, CommandBar, cards, system Mica backdrop and native Windows title bar.
+- English and German interface. Automatic language selection follows Windows when German is selected; otherwise English is used.
+- Local audio library with support for common formats supported by TagLibSharp and Windows audio components.
+- Metadata editor for title, artist, album, album artist, genre, year, track/disc numbers and embedded cover art.
+- Audio playback and a visual waveform preview.
+- Project files (`.mpidproj`) save a reusable list of source files.
+- FFmpeg-based conversion to MP3, WAV, FLAC, AAC/M4A, OGG, OPUS and WMA when FFmpeg is installed or its executable path is configured.
+- Settings for language, theme and FFmpeg path.
 
-- Titel, Interpret und Album bearbeiten
-- Mehrfachauswahl und Batch-Speicherung gemeinsamer Felder
-- Dateinamen-Parser für `Interpret - Titel.mp3`, `01 - Interpret - Titel.mp3` und `01. Interpret - Titel.mp3`
-- Cover aus JPG, PNG und WebP einbetten
-- Center-Crop und JPEG-Ausgabe mit 500 × 500 Pixeln
-- Mica-Backdrop, Drag & Drop und Fortschrittsanzeige
-- Self-contained x64-Publish und klassischer Inno-Setup-Installer
+## Audio quality
+MpID offers lossless output modes (WAV/FLAC/ALAC where supported). A lossless target cannot restore audio information already discarded by a lossy source. Lossy encoders use configurable quality presets. FFmpeg is an external dependency and is not redistributed by this project.
 
-## Voraussetzungen
-
-- Windows 10 (Build 19041) oder Windows 11, x64
-- Für Entwicklung: Visual Studio 2022, .NET 8 SDK und Windows App SDK
-- Inno Setup 6 für den lokalen Installer-Build
-
-## Lokal bauen
+## Build
+Requires Visual Studio 2022, .NET 8 SDK and Windows App SDK 2.0.1.
 
 ```powershell
 dotnet restore MpID.sln -p:Platform=x64
@@ -28,12 +24,4 @@ dotnet publish MpID/MpID.csproj -c Release -r win-x64 --self-contained true -p:P
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer/setup.iss
 ```
 
-Der Installer liegt anschließend unter `artifacts/MpID-Setup.exe`.
-
-## CI/CD
-
-GitHub Actions baut bei Push auf `main` und manuell über `workflow_dispatch`. Ein Tag im Format `v*` erzeugt zusätzlich ein GitHub Release mit dem Installer als Asset.
-
-## Hinweise
-
-MpID schreibt ID3-Metadaten direkt in die ausgewählten MP3-Dateien. Vor größeren Stapeländerungen empfiehlt sich eine Sicherung der Originaldateien.
+The installer is written to `artifacts/MpID-Setup.exe`.
