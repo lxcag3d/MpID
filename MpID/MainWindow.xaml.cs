@@ -634,6 +634,23 @@ public sealed partial class MainWindow : Window
             SaveProject_Click(this, new RoutedEventArgs());
             return;
         }
+        if (controlDown && e.Key == Windows.System.VirtualKey.A)
+        {
+            e.Handled = true;
+            _selectionStart = 0;
+            _selectionEnd = 1;
+            _playheadPosition = 0;
+            UpdateTimelineSelection();
+            return;
+        }
+        if (e.Key == Windows.System.VirtualKey.Home || e.Key == Windows.System.VirtualKey.End)
+        {
+            e.Handled = true;
+            _playheadPosition = e.Key == Windows.System.VirtualKey.Home ? 0 : 1;
+            if (_audioReader is not null) _audioReader.Position = (long)(_playheadPosition * _audioReader.Length);
+            DrawTimelineOverlays();
+            return;
+        }
         if (shiftDown && (e.Key == Windows.System.VirtualKey.Left || e.Key == Windows.System.VirtualKey.Right))
         {
             e.Handled = true;
