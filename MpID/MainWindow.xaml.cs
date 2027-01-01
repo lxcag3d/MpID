@@ -45,7 +45,7 @@ public sealed partial class MainWindow : Window
     private double _zoom = 1.0;
     private double _viewStart;
     private string? _waveformPath;
-    private readonly List<float> _waveformPeaks = new();
+    private readonly List<(float Min, float Max)> _waveformPeaks = new();
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern short GetKeyState(int virtualKey);
@@ -267,7 +267,12 @@ public sealed partial class MainWindow : Window
             var trackNumber = SafeUInt(TrackNumberBox.Value, 999);
             var discNumber = SafeUInt(DiscNumberBox.Value, 99);
             var cover = _coverBytes;
-            if (cover is not null && OptimizeCheck.IsChecked == true) cover = await OptimizeCoverAsync(cover);
+            var coverWarning = string.Empty;
+            if (cover is not null && OptimizeCheck.IsChecked == true)
+            {
+                try { cover = await OptimizeCoverAsync(cover); }
+                catch (Exception coverEx) { coverWarning = " Cover image kept unchanged (" + coverEx.GetType().Name + ")."; }
+            }
             await Task.Run(() =>
             {
                 using var audio = TagLib.File.Create(selected.Path);
@@ -283,7 +288,21 @@ public sealed partial class MainWindow : Window
                 {
                     var mime = DetectImageMimeType(cover);
                     if (mime is not null)
-                        audio.Tag.Pictures = new IPicture[] { new Picture(new ByteVector(cover)) { Type = PictureType.FrontCover, MimeType = mime, Description = "Front cover" } };
+                    {
+                        try
+                        {
+                            audio.Tag.Pictures = new IPicture[]
+                            {
+                                new Picture(new ByteVector(cover))
+                                {
+                                    Type = PictureType.FrontCover,
+                                    MimeType = mime,
+                                    Description = "Front cover"
+                                }
+                            };
+                        }
+                        catch (ArgumentException) { /* Keep metadata saving even if a codec rejects the embedded artwork. */ }
+                    }
                 }
                 audio.Save();
             });
@@ -297,7 +316,7 @@ public sealed partial class MainWindow : Window
             selected.Disc = discNumber;
             selected.Cover = cover;
             _coverBytes = cover;
-            GetTextBlock("EditorStatusText").Text = "Tags saved successfully.";
+            GetTextBlock("EditorStatusText").Text = "Tags saved successfully." + coverWarning;
             RefreshOverview();
         }
         catch (Exception ex)
@@ -323,20 +342,58 @@ public sealed partial class MainWindow : Window
 
     private static async Task<byte[]> OptimizeCoverAsync(byte[] bytes)
     {
-        using var input = new InMemoryRandomAccessStream();
-        using (var writer = new DataWriter(input)) { writer.WriteBytes(bytes); await writer.StoreAsync(); await writer.FlushAsync(); writer.DetachStream(); }
-        input.Seek(0);
-        var decoder = await BitmapDecoder.CreateAsync(input);
-        var side = Math.Min(decoder.PixelWidth, decoder.PixelHeight);
-        var transform = new BitmapTransform { Bounds = new BitmapBounds { X = (decoder.PixelWidth - side) / 2, Y = (decoder.PixelHeight - side) / 2, Width = side, Height = side }, ScaledWidth = 500, ScaledHeight = 500 };
-        var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, transform, ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
-        using var output = new InMemoryRandomAccessStream();
-        var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, output);
-        var dpiX = double.IsFinite(decoder.DpiX) && decoder.DpiX >= 1 && decoder.DpiX <= 1200 ? decoder.DpiX : 96;
-        var dpiY = double.IsFinite(decoder.DpiY) && decoder.DpiY >= 1 && decoder.DpiY <= 1200 ? decoder.DpiY : 96;
-        encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, 500, 500, dpiX, dpiY, pixels.DetachPixelData());
-        await encoder.FlushAsync();
-        var result = new byte[output.Size]; output.Seek(0); using var reader = new DataReader(output); await reader.LoadAsync((uint)output.Size); reader.ReadBytes(result); return result;
+        // Artwork optimization is optional: unsupported codecs or unusual image
+        // dimensions must never prevent otherwise valid metadata from being saved.
+        try
+        {
+            using var input = new InMemoryRandomAccessStream();
+            using (var writer = new DataWriter(input))
+            {
+                writer.WriteBytes(bytes);
+                await writer.StoreAsync();
+                await writer.FlushAsync();
+                writer.DetachStream();
+            }
+            input.Seek(0);
+            var decoder = await BitmapDecoder.CreateAsync(input);
+            if (decoder.PixelWidth == 0 || decoder.PixelHeight == 0) return bytes;
+            var side = Math.Min(decoder.PixelWidth, decoder.PixelHeight);
+            var transform = new BitmapTransform
+            {
+                Bounds = new BitmapBounds
+                {
+                    X = (decoder.PixelWidth - side) / 2,
+                    Y = (decoder.PixelHeight - side) / 2,
+                    Width = side,
+                    Height = side
+                },
+                ScaledWidth = 500,
+                ScaledHeight = 500
+            };
+            var pixels = await decoder.GetPixelDataAsync(
+                BitmapPixelFormat.Bgra8,
+                BitmapAlphaMode.Ignore,
+                transform,
+                ExifOrientationMode.IgnoreExifOrientation,
+                ColorManagementMode.DoNotColorManage);
+            using var output = new InMemoryRandomAccessStream();
+            var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, output);
+            var dpiX = double.IsFinite(decoder.DpiX) && decoder.DpiX >= 1 && decoder.DpiX <= 1200 ? decoder.DpiX : 96;
+            var dpiY = double.IsFinite(decoder.DpiY) && decoder.DpiY >= 1 && decoder.DpiY <= 1200 ? decoder.DpiY : 96;
+            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, 500, 500, dpiX, dpiY, pixels.DetachPixelData());
+            await encoder.FlushAsync();
+            if (output.Size == 0 || output.Size > 32 * 1024 * 1024) return bytes;
+            var result = new byte[(int)output.Size];
+            output.Seek(0);
+            using var reader = new DataReader(output);
+            await reader.LoadAsync((uint)output.Size);
+            reader.ReadBytes(result);
+            return result;
+        }
+        catch
+        {
+            return bytes;
+        }
     }
 
     private void ParseFilename_Click(object sender, RoutedEventArgs e)
@@ -362,9 +419,14 @@ public sealed partial class MainWindow : Window
                 {
                     var read = reader.Read(samples, 0, samples.Length);
                     if (read == 0) break;
-                    float peak = 0;
-                    for (var i = 0; i < read; i++) peak = Math.Max(peak, Math.Abs(samples[i]));
-                    _waveformPeaks.Add(peak);
+                    float minimum = 0;
+                    float maximum = 0;
+                    for (var i = 0; i < read; i++)
+                    {
+                        minimum = Math.Min(minimum, samples[i]);
+                        maximum = Math.Max(maximum, samples[i]);
+                    }
+                    _waveformPeaks.Add((minimum, maximum));
                 }
                 _waveformPath = path;
             }
@@ -388,13 +450,22 @@ public sealed partial class MainWindow : Window
             var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 229, 112, 91));
             for (var i = first; i < last; i += step)
             {
-                var peak = _waveformPeaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
-                var barHeight = Math.Max(2, peak * height * 0.84);
+                var minimum = 0f;
+                var maximum = 0f;
+                var limit = Math.Min(last, i + step);
+                for (var sample = i; sample < limit; sample++)
+                {
+                    minimum = Math.Min(minimum, _waveformPeaks[sample].Min);
+                    maximum = Math.Max(maximum, _waveformPeaks[sample].Max);
+                }
+                var top = height / 2 - maximum * height * 0.42;
+                var bottom = height / 2 - minimum * height * 0.42;
+                var barHeight = Math.Max(2, bottom - top);
                 var sourcePosition = i / (double)_waveformPeaks.Count;
                 var x = (sourcePosition - _viewStart) * _zoom * width;
                 var rect = new Rectangle { Width = Math.Max(1.5, 2.0 * _zoom), Height = barHeight, Fill = brush, RadiusX = 1, RadiusY = 1, IsHitTestVisible = false };
                 Canvas.SetLeft(rect, x);
-                Canvas.SetTop(rect, (height - barHeight) / 2);
+                Canvas.SetTop(rect, top);
                 WaveformCanvas.Children.Add(rect);
             }
             DrawTimelineRuler();
@@ -522,13 +593,13 @@ public sealed partial class MainWindow : Window
         var right = Math.Clamp(x2, 0, width);
         if (right > left)
         {
-            var selection = new Rectangle { Tag = "SelectionOverlay", Width = right - left, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(58, 225, 106, 82)), IsHitTestVisible = false };
+            var selection = new Rectangle { Tag = "SelectionOverlay", Width = right - left, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(82, 225, 91, 67)), IsHitTestVisible = false };
             Canvas.SetLeft(selection, left); Canvas.SetTop(selection, 0); WaveformCanvas.Children.Add(selection);
         }
         var playheadX = (_playheadPosition - _viewStart) * _zoom * width;
         if (playheadX >= 0 && playheadX <= width)
         {
-            var playhead = new Rectangle { Tag = "PlayheadLine", Width = 2, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 255, 255)), IsHitTestVisible = false };
+            var playhead = new Rectangle { Tag = "PlayheadLine", Width = 2, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 245, 112, 88)), IsHitTestVisible = false };
             Canvas.SetLeft(playhead, playheadX); Canvas.SetTop(playhead, 0); WaveformCanvas.Children.Add(playhead);
         }
     }
