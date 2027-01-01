@@ -253,19 +253,32 @@ public sealed partial class MainWindow : Window
         if (selected is null) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         try
         {
+            // Snapshot every control value on the UI thread before entering Task.Run.
+            // Accessing WinUI dependency objects from a worker thread can throw range/thread errors.
+            var title = TitleBox.Text.Trim();
+            var artist = ArtistBox.Text.Trim();
+            var album = AlbumBox.Text.Trim();
+            var albumArtist = AlbumArtistBox.Text.Trim();
+            var genre = GenreBox.Text.Trim();
+            var performers = SplitPeople(ArtistBox.Text);
+            var albumArtists = SplitPeople(AlbumArtistBox.Text);
+            var genres = SplitPeople(GenreBox.Text);
+            var year = SafeUInt(YearBox.Value, 9999);
+            var trackNumber = SafeUInt(TrackNumberBox.Value, 999);
+            var discNumber = SafeUInt(DiscNumberBox.Value, 99);
             var cover = _coverBytes;
             if (cover is not null && OptimizeCheck.IsChecked == true) cover = await OptimizeCoverAsync(cover);
             await Task.Run(() =>
             {
                 using var audio = TagLib.File.Create(selected.Path);
-                audio.Tag.Title = TitleBox.Text.Trim();
-                audio.Tag.Performers = SplitPeople(ArtistBox.Text);
-                audio.Tag.Album = AlbumBox.Text.Trim();
-                audio.Tag.AlbumArtists = SplitPeople(AlbumArtistBox.Text);
-                audio.Tag.Genres = SplitPeople(GenreBox.Text);
-                audio.Tag.Year = (uint)Math.Clamp(YearBox.Value, 0, 9999);
-                audio.Tag.Track = (uint)Math.Clamp(TrackNumberBox.Value, 0, 999);
-                audio.Tag.Disc = (uint)Math.Clamp(DiscNumberBox.Value, 0, 99);
+                audio.Tag.Title = title;
+                audio.Tag.Performers = performers;
+                audio.Tag.Album = album;
+                audio.Tag.AlbumArtists = albumArtists;
+                audio.Tag.Genres = genres;
+                audio.Tag.Year = year;
+                audio.Tag.Track = trackNumber;
+                audio.Tag.Disc = discNumber;
                 if (cover is not null)
                 {
                     var mime = DetectImageMimeType(cover);
@@ -274,14 +287,27 @@ public sealed partial class MainWindow : Window
                 }
                 audio.Save();
             });
-            selected.Title = TitleBox.Text.Trim(); selected.Artist = ArtistBox.Text.Trim(); selected.Album = AlbumBox.Text.Trim();
-            selected.AlbumArtist = AlbumArtistBox.Text.Trim(); selected.Genre = GenreBox.Text.Trim();
-            selected.Year = (uint)Math.Clamp(YearBox.Value, 0, 9999); selected.Track = (uint)Math.Clamp(TrackNumberBox.Value, 0, 999); selected.Disc = (uint)Math.Clamp(DiscNumberBox.Value, 0, 99); selected.Cover = cover;
+            selected.Title = title;
+            selected.Artist = artist;
+            selected.Album = album;
+            selected.AlbumArtist = albumArtist;
+            selected.Genre = genre;
+            selected.Year = year;
+            selected.Track = trackNumber;
+            selected.Disc = discNumber;
+            selected.Cover = cover;
+            _coverBytes = cover;
             GetTextBlock("EditorStatusText").Text = "Tags saved successfully.";
             RefreshOverview();
         }
-        catch (Exception ex) { GetTextBlock("EditorStatusText").Text = "Save failed: " + ex.Message; }
+        catch (Exception ex)
+        {
+            GetTextBlock("EditorStatusText").Text = "Save failed: " + ex.GetType().Name + " - " + ex.Message;
+        }
     }
+
+    private static uint SafeUInt(double value, uint maximum)
+        => !double.IsFinite(value) ? 0u : (uint)Math.Clamp(Math.Truncate(value), 0, maximum);
 
     private static string? DetectImageMimeType(byte[] bytes)
     {
