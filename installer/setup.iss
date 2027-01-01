@@ -1,5 +1,5 @@
 #define MyAppName "MpID Studio"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.0.2"
 #define MyAppPublisher "MpID"
 #define MyAppExeName "MpID.exe"
 
