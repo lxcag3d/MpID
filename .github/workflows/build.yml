@@ -57,7 +57,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MpID-Setup
-          path: artifacts/MpID-Setup.exe
+          path: artifacts/MpID-Studio-Setup.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -65,5 +65,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/MpID-Setup.exe
+          files: artifacts/MpID-Studio-Setup.exe
           generate_release_notes: true
