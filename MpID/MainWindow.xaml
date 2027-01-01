@@ -136,8 +136,8 @@
                             <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <TextBlock Tag="TrimTitle" Text="Trim selection" FontWeight="SemiBold"/>
                                 <Grid Grid.Row="1" ColumnSpacing="18"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="4"><TextBlock Tag="TrimStartText" Text="Start: 0:00"/><Slider x:Name="TrimStartSlider" Minimum="0" Maximum="1000" Value="0" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Tag="TrimEndText" Text="End: full track"/><Slider x:Name="TrimEndSlider" Minimum="0" Maximum="1000" Value="1000" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
+                                    <StackPanel Spacing="4"><TextBlock Tag="TrimStartText" Text="Start: 0:00"/><Slider x:Name="TrimStartSlider" Minimum="0" Maximum="1000" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Tag="TrimEndText" Text="End: full track"/><Slider x:Name="TrimEndSlider" Minimum="0" Maximum="1000" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
                                     <controls:Button Grid.Column="2" VerticalAlignment="Bottom" Click="ExportTrim_Click"><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock Tag="TrimExportLabel" Text="Export selection"/></StackPanel></controls:Button>
                                 </Grid>
                             </Grid>
