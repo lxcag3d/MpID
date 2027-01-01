@@ -95,12 +95,12 @@
                     <Grid x:Name="LibraryView" Visibility="Collapsed" RowSpacing="16">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel Spacing="4"><TextBlock Tag="LibraryTitle" Text="Library" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="LibraryDescription" Text="Your imported audio files." Opacity="0.65"/></StackPanel>
-                        <CommandBar Grid.Row="1" DefaultLabelPosition="Right" IsOpen="False">
-                            <AppBarButton Icon="Add" Label="Add files" Click="AddFiles_Click"/>
-                            <AppBarButton Icon="Edit" Label="Edit selected" Click="GoEditor_Click"/>
-                            <AppBarButton Icon="Delete" Label="Remove" Click="RemoveSelected_Click"/>
-                            <AppBarButton Icon="Save" Label="Save project" Click="SaveProject_Click"/>
-                        </CommandBar>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                            <Button Click="AddFiles_Click"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Add"/><TextBlock Text="Add files"/></StackPanel></Button>
+                            <Button Click="GoEditor_Click"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Edit"/><TextBlock Text="Edit selected"/></StackPanel></Button>
+                            <Button Click="RemoveSelected_Click"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Delete"/><TextBlock Text="Remove"/></StackPanel></Button>
+                            <Button Click="SaveProject_Click"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Save"/><TextBlock Text="Save project"/></StackPanel></Button>
+                        </StackPanel>
                         <ListView Tag="LibraryList" Grid.Row="2" SelectionMode="Multiple" SelectionChanged="LibraryList_SelectionChanged" Background="Transparent">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
@@ -189,7 +189,11 @@
                     <Grid x:Name="ProjectsView" Visibility="Collapsed" RowSpacing="16">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel Spacing="4"><TextBlock Tag="ProjectsTitle" Text="Projects" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="ProjectsDescription" Text="Save track lists and editing sessions as MpID projects." Opacity="0.65"/></StackPanel>
-                        <CommandBar Grid.Row="1" DefaultLabelPosition="Right" IsOpen="False"><AppBarButton Icon="Add" Label="New project" Click="NewProject_Click"/><AppBarButton Icon="OpenFile" Label="Open project" Click="OpenProject_Click"/><AppBarButton Icon="Save" Label="Save project" Click="SaveProject_Click"/></CommandBar>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                            <Button Click="NewProject_Click"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Add"/><TextBlock Text="New project"/></StackPanel></Button>
+                            <Button Click="OpenProject_Click"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="OpenFile"/><TextBlock Text="Open project"/></StackPanel></Button>
+                            <Button Click="SaveProject_Click"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Save"/><TextBlock Text="Save project"/></StackPanel></Button>
+                        </StackPanel>
                         <ListView Tag="ProjectList" Grid.Row="2" SelectionMode="Single" SelectionChanged="ProjectList_SelectionChanged" Background="Transparent"/>
                     </Grid>
 
