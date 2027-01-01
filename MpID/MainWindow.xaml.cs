@@ -37,40 +37,53 @@ public sealed partial class MainWindow : Window
     private string? _currentProjectPath;
     private bool _changingLanguage;
     private bool _changingTheme;
+    private bool _uiReady;
 
     public MainWindow()
     {
-        // Ignore XAML's initial selection events while controls are being constructed.
+        // XAML controls inside NavigationView.Content are not guaranteed to be
+        // connected to the visual tree until the window has loaded. Defer all
+        // visual-tree lookups and control initialization until then.
         _changingLanguage = true;
         _changingTheme = true;
         InitializeComponent();
-        _changingLanguage = false;
-        _changingTheme = false;
+        _settingsFile = Path.Combine(_dataDirectory, "settings.json");
+        Directory.CreateDirectory(_dataDirectory);
+        _playbackTimer = DispatcherQueue.CreateTimer();
+        _playbackTimer.Interval = TimeSpan.FromMilliseconds(250);
+        _playbackTimer.Tick += (_, _) => UpdatePlaybackPosition();
+        RootLayout.Loaded += RootLayout_Loaded;
+    }
+
+    private void RootLayout_Loaded(object sender, RoutedEventArgs e)
+    {
+        RootLayout.Loaded -= RootLayout_Loaded;
+
         SettingsView.Loaded += SettingsView_Loaded;
+        var micaBackdrop = new SystemBackdropElement { SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt }, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, IsHitTestVisible = false };
+        RootLayout.Children.Insert(0, micaBackdrop);
+
         TrimStartSlider.Minimum = 0;
         TrimStartSlider.Maximum = 1000;
         TrimStartSlider.Value = 0;
         TrimEndSlider.Minimum = 0;
         TrimEndSlider.Maximum = 1000;
         TrimEndSlider.Value = 1000;
-        var micaBackdrop = new SystemBackdropElement { SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt }, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, IsHitTestVisible = false };
-        RootLayout.Children.Insert(0, micaBackdrop);
-        _settingsFile = Path.Combine(_dataDirectory, "settings.json");
-        Directory.CreateDirectory(_dataDirectory);
+
         LoadSettings();
         GetListView("LibraryList").ItemsSource = _files;
         GetListView("RecentList").ItemsSource = _files;
         GetListView("EditorTrackCombo").ItemsSource = _files;
         GetListView("ConvertList").ItemsSource = _files;
         GetListView("ProjectList").ItemsSource = _projects;
+        _uiReady = true;
+        _changingLanguage = false;
+        _changingTheme = false;
         ApplyLanguage();
         ApplyTheme();
         RefreshOverview();
         UpdateFfmpegStatus();
         RootNav.SelectedItem = RootNav.MenuItems[0];
-        _playbackTimer = DispatcherQueue.CreateTimer();
-        _playbackTimer.Interval = TimeSpan.FromMilliseconds(250);
-        _playbackTimer.Tick += (_, _) => UpdatePlaybackPosition();
         try { AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")); } catch { }
     }
 
