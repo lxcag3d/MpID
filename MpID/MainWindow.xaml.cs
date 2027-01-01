@@ -605,50 +605,58 @@ public sealed partial class MainWindow : Window
         return null;
     }
 
+    private void SetTextBlock(string key, string value)
+    {
+        // Collapsed NavigationView pages may not be materialized yet. Skip their labels
+        // during startup; the same method runs again when language settings change.
+        var textBlock = FindTaggedTextBlock(this.Content as DependencyObject, key);
+        if (textBlock is not null) textBlock.Text = value;
+    }
+
     private void ApplyLanguage()
     {
         var de = ActiveLanguage() == "de";
         _changingLanguage = true;
-        GetTextBlock("BrandSubtitle").Text = de ? "Audio-Arbeitsbereich" : "Audio workspace";
+        SetTextBlock("BrandSubtitle", de ? "Audio-Arbeitsbereich" : "Audio workspace");
         var navItems = RootNav.MenuItems.OfType<NavigationViewItem>().ToList();
         if (navItems.Count >= 5) { navItems[0].Content = de ? "Start" : "Home"; navItems[1].Content = de ? "Mediathek" : "Library"; navItems[2].Content = de ? "Audio-Editor" : "Audio editor"; navItems[3].Content = de ? "Konverter" : "Converter"; navItems[4].Content = de ? "Projekte" : "Projects"; }
         var settingsItem = RootNav.FooterMenuItems.OfType<NavigationViewItem>().FirstOrDefault();
         if (settingsItem is not null) settingsItem.Content = de ? "Einstellungen" : "Settings";
-        GetTextBlock("HomeTitle").Text = de ? "Dein Audio-Arbeitsbereich" : "Your audio workspace";
-        GetTextBlock("HomeDescription").Text = de ? "Metadaten verwalten, Audio bearbeiten und Formate konvertieren." : "Manage metadata, edit audio and convert formats in one place.";
-        GetTextBlock("QuickAddTitle").Text = de ? "Audiodateien hinzufügen" : "Add audio files";
-        GetTextBlock("QuickProjectTitle").Text = de ? "Neues Projekt" : "New project";
-        GetTextBlock("QuickConvertTitle").Text = de ? "Audio konvertieren" : "Convert audio";
-        GetTextBlock("RecentTitle").Text = de ? "Zuletzt hinzugefügt" : "Recently added";
-        GetTextBlock("OverviewTitle").Text = de ? "Bibliotheksübersicht" : "Library overview";
-        GetTextBlock("TipTitle").Text = de ? "Hinweis zur Qualität" : "A note about quality";
-        GetTextBlock("TipText").Text = de ? "Verlustfreie Formate erhalten das dekodierte Quellaudio. Bereits entfernte Informationen aus verlustbehafteten Dateien lassen sich nicht wiederherstellen." : "Lossless formats preserve the decoded source audio. Converting a lossy file to a lossless format cannot restore information that was already removed.";
-        GetTextBlock("LibraryTitle").Text = de ? "Mediathek" : "Library";
-        GetTextBlock("LibraryDescription").Text = de ? "Deine importierten Audiodateien." : "Your imported audio files.";
-        GetTextBlock("EditorTitle").Text = de ? "Audio-Editor" : "Audio editor";
-        GetTextBlock("EditorDescription").Text = de ? "Tags bearbeiten und die Audio-Wellenform ansehen." : "Edit tags and inspect the audio waveform.";
-        GetTextBlock("PlayLabel").Text = de ? "Wiedergabe" : "Play";
-        GetTextBlock("StopLabel").Text = de ? "Stopp" : "Stop";
-        GetTextBlock("WaveformTitle").Text = de ? "Wellenform-Vorschau" : "Waveform preview";
-        GetTextBlock("CoverButtonLabel").Text = de ? "Cover auswählen" : "Choose cover";
-        GetTextBlock("ParseLabel").Text = de ? "Dateiname auswerten" : "Parse filename";
-        GetTextBlock("SaveTagsLabel").Text = de ? "Tags speichern" : "Save tags";
-        GetTextBlock("ConvertTitle").Text = de ? "Audiokonverter" : "Audio converter";
-        GetTextBlock("ConvertDescription").Text = de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.";
-        GetTextBlock("TrimTitle").Text = de ? "Ausschnitt schneiden" : "Trim selection";
-        GetTextBlock("TrimExportLabel").Text = de ? "Ausschnitt exportieren" : "Export selection";
-        GetTextBlock("QualityNote").Text = de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source; lossy source audio cannot be restored.";
-        GetTextBlock("ConvertAddLabel").Text = de ? "Dateien hinzufügen" : "Add files";
-        GetTextBlock("FfmpegBrowseLabel").Text = de ? "FFmpeg suchen" : "Locate FFmpeg";
-        GetTextBlock("ConvertButtonLabel").Text = de ? "Auswahl konvertieren" : "Convert selected";
-        GetTextBlock("ProjectsTitle").Text = de ? "Projekte" : "Projects";
-        GetTextBlock("ProjectsDescription").Text = de ? "Dateilisten und Bearbeitungssitzungen als MpID-Projekte speichern." : "Save track lists and editing sessions as MpID projects.";
-        GetTextBlock("SettingsTitle").Text = de ? "Einstellungen" : "Settings";
-        GetTextBlock("SettingsDescription").Text = de ? "MpID Studio anpassen." : "Personalize MpID Studio.";
-        GetTextBlock("AppearanceTitle").Text = de ? "Darstellung und Sprache" : "Appearance and language";
-        GetTextBlock("AudioToolsTitle").Text = de ? "Audio-Werkzeuge" : "Audio tools";
-        GetTextBlock("FfmpegPathLabel").Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
-        GetTextBlock("EditorTrackHeader").Text = de ? "Ausgewählter Titel" : "Selected track";
+        SetTextBlock("HomeTitle", de ? "Dein Audio-Arbeitsbereich" : "Your audio workspace");
+        SetTextBlock("HomeDescription", de ? "Metadaten verwalten, Audio bearbeiten und Formate konvertieren." : "Manage metadata, edit audio and convert formats in one place.");
+        SetTextBlock("QuickAddTitle", de ? "Audiodateien hinzufügen" : "Add audio files");
+        SetTextBlock("QuickProjectTitle", de ? "Neues Projekt" : "New project");
+        SetTextBlock("QuickConvertTitle", de ? "Audio konvertieren" : "Convert audio");
+        SetTextBlock("RecentTitle", de ? "Zuletzt hinzugefügt" : "Recently added");
+        SetTextBlock("OverviewTitle", de ? "Bibliotheksübersicht" : "Library overview");
+        SetTextBlock("TipTitle", de ? "Hinweis zur Qualität" : "A note about quality");
+        SetTextBlock("TipText", de ? "Verlustfreie Formate erhalten das dekodierte Quellaudio. Bereits entfernte Informationen aus verlustbehafteten Dateien lassen sich nicht wiederherstellen." : "Lossless formats preserve the decoded source audio. Converting a lossy file to a lossless format cannot restore information that was already removed.");
+        SetTextBlock("LibraryTitle", de ? "Mediathek" : "Library");
+        SetTextBlock("LibraryDescription", de ? "Deine importierten Audiodateien." : "Your imported audio files.");
+        SetTextBlock("EditorTitle", de ? "Audio-Editor" : "Audio editor");
+        SetTextBlock("EditorDescription", de ? "Tags bearbeiten und die Audio-Wellenform ansehen." : "Edit tags and inspect the audio waveform.");
+        SetTextBlock("PlayLabel", de ? "Wiedergabe" : "Play");
+        SetTextBlock("StopLabel", de ? "Stopp" : "Stop");
+        SetTextBlock("WaveformTitle", de ? "Wellenform-Vorschau" : "Waveform preview");
+        SetTextBlock("CoverButtonLabel", de ? "Cover auswählen" : "Choose cover");
+        SetTextBlock("ParseLabel", de ? "Dateiname auswerten" : "Parse filename");
+        SetTextBlock("SaveTagsLabel", de ? "Tags speichern" : "Save tags");
+        SetTextBlock("ConvertTitle", de ? "Audiokonverter" : "Audio converter");
+        SetTextBlock("ConvertDescription", de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.");
+        SetTextBlock("TrimTitle", de ? "Ausschnitt schneiden" : "Trim selection");
+        SetTextBlock("TrimExportLabel", de ? "Ausschnitt exportieren" : "Export selection");
+        SetTextBlock("QualityNote", de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source); lossy source audio cannot be restored.";
+        SetTextBlock("ConvertAddLabel", de ? "Dateien hinzufügen" : "Add files");
+        SetTextBlock("FfmpegBrowseLabel", de ? "FFmpeg suchen" : "Locate FFmpeg");
+        SetTextBlock("ConvertButtonLabel", de ? "Auswahl konvertieren" : "Convert selected");
+        SetTextBlock("ProjectsTitle", de ? "Projekte" : "Projects");
+        SetTextBlock("ProjectsDescription", de ? "Dateilisten und Bearbeitungssitzungen als MpID-Projekte speichern." : "Save track lists and editing sessions as MpID projects.");
+        SetTextBlock("SettingsTitle", de ? "Einstellungen" : "Settings");
+        SetTextBlock("SettingsDescription", de ? "MpID Studio anpassen." : "Personalize MpID Studio.");
+        SetTextBlock("AppearanceTitle", de ? "Darstellung und Sprache" : "Appearance and language");
+        SetTextBlock("AudioToolsTitle", de ? "Audio-Werkzeuge" : "Audio tools");
+        SetTextBlock("FfmpegPathLabel", de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path");
+        SetTextBlock("EditorTrackHeader", de ? "Ausgewählter Titel" : "Selected track");
         TitleBox.Header = de ? "Titel" : "Title";
         ArtistBox.Header = de ? "Interpret" : "Artist";
         AlbumBox.Header = de ? "Album" : "Album";
@@ -658,14 +666,14 @@ public sealed partial class MainWindow : Window
         TrackNumberBox.Header = de ? "Titelnummer" : "Track number";
         DiscNumberBox.Header = de ? "CD-Nummer" : "Disc number";
         OptimizeCheck.Content = de ? "Auf 500 × 500 zuschneiden" : "Crop to 500 × 500";
-        GetTextBlock("FormatHeader").Text = de ? "Ausgabeformat" : "Output format";
-        GetTextBlock("QualityHeader").Text = de ? "Kodierungsqualität" : "Encoding quality";
-        GetTextBlock("LanguageHeader").Text = de ? "App-Sprache" : "App language";
-        GetTextBlock("ThemeHeader").Text = de ? "App-Design" : "App theme";
+        SetTextBlock("FormatHeader", de ? "Ausgabeformat" : "Output format");
+        SetTextBlock("QualityHeader", de ? "Kodierungsqualität" : "Encoding quality");
+        SetTextBlock("LanguageHeader", de ? "App-Sprache" : "App language");
+        SetTextBlock("ThemeHeader", de ? "App-Design" : "App theme");
         FfmpegPathBox.PlaceholderText = de ? "ffmpeg.exe oder vollständiger Pfad" : "ffmpeg.exe or full path";
-        if (GetListView("FormatCombo").Items.Count >= 8) { ((ListViewItem)GetListView("FormatCombo").Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ListViewItem)GetListView("FormatCombo").Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ListViewItem)GetListView("FormatCombo").Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ListViewItem)GetListView("FormatCombo").Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ListViewItem)GetListView("FormatCombo").Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ListViewItem)GetListView("FormatCombo").Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ListViewItem)GetListView("FormatCombo").Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
-        if (GetListView("QualityCombo").Items.Count >= 3) { ((ListViewItem)GetListView("QualityCombo").Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ListViewItem)GetListView("QualityCombo").Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ListViewItem)GetListView("QualityCombo").Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
-        GetTextBlock("SaveSettingsLabel").Text = de ? "Einstellungen speichern" : "Save settings";
+        var formatCombo = FindTaggedListView(this.Content as DependencyObject, "FormatCombo"); if (formatCombo is not null && formatCombo.Items.Count >= 8) { ((ListViewItem)formatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ListViewItem)formatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ListViewItem)formatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ListViewItem)formatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ListViewItem)formatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ListViewItem)formatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ListViewItem)formatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
+        var qualityCombo = FindTaggedListView(this.Content as DependencyObject, "QualityCombo"); if (qualityCombo is not null && qualityCombo.Items.Count >= 3) { ((ListViewItem)qualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ListViewItem)qualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ListViewItem)qualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
+        SetTextBlock("SaveSettingsLabel", de ? "Einstellungen speichern" : "Save settings");
         _changingLanguage = false;
     }
 
