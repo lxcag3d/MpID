@@ -501,7 +501,23 @@ public sealed partial class MainWindow : Window
         }
         else if (e.Key == Windows.System.VirtualKey.F)
         {
+            e.Handled = true;
             ZoomFit_Click(this, new RoutedEventArgs());
+        }
+        else if (e.Key == Windows.System.VirtualKey.Add || e.Key == Windows.System.VirtualKey.OemPlus)
+        {
+            e.Handled = true;
+            ZoomIn_Click(this, new RoutedEventArgs());
+        }
+        else if (e.Key == Windows.System.VirtualKey.Subtract || e.Key == Windows.System.VirtualKey.OemMinus)
+        {
+            e.Handled = true;
+            ZoomOut_Click(this, new RoutedEventArgs());
+        }
+        else if (e.Key == Windows.System.VirtualKey.Escape)
+        {
+            e.Handled = true;
+            ClearSelection_Click(this, new RoutedEventArgs());
         }
     }
 
