@@ -204,7 +204,7 @@
                                 </StackPanel>
                             </Border>
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
-                                <StackPanel Spacing="12"><TextBlock x:Name="AudioToolsTitle" Text="Audio tools" FontSize="18" FontWeight="SemiBold"/><TextBlock x:Name="FfmpegPathLabel" Text="FFmpeg executable path" Opacity="0.7"/><TextBox x:Name="FfmpegPathBox" PlaceholderText="ffmpeg.exe or full path"/><Button Click="SaveSettings_Click" HorizontalAlignment="Left"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock x:Name="SaveSettingsLabel" Text="Save settings"/></StackPanel></Button></StackPanel>
+                                <StackPanel Spacing="12"><TextBlock x:Name="AudioToolsTitle" Text="Audio tools" FontSize="18" FontWeight="SemiBold"/><TextBlock x:Name="FfmpegPathLabel" Text="FFmpeg executable path" Opacity="0.7"/><TextBox x:Name="FfmpegPathBox" PlaceholderText="ffmpeg.exe or full path"/><Button Click="SaveSettings_Click" HorizontalAlignment="Left"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock x:Name="SaveSettingsLabel" Text="Save settings"/></StackPanel></Button.Content></Button></StackPanel>
                             </Border>
                             <TextBlock x:Name="AboutText" Text="MpID Studio · Local-first audio workspace" Opacity="0.55"/>
                         </StackPanel>
