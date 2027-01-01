@@ -14,7 +14,7 @@
             <NavigationView.PaneHeader>
                 <StackPanel Padding="16,18,12,16" Spacing="3">
                     <TextBlock Text="MpID" FontSize="25" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="BrandSubtitle" Text="Audio workspace" Opacity="0.62" FontSize="12"/>
+                    <TextBlock Tag="BrandSubtitle" Text="Audio workspace" Opacity="0.62" FontSize="12"/>
                 </StackPanel>
             </NavigationView.PaneHeader>
             <NavigationView.MenuItems>
@@ -45,19 +45,19 @@
                     <Grid x:Name="HomeView" RowSpacing="20">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                         <StackPanel Spacing="5">
-                            <TextBlock x:Name="HomeTitle" Text="Your audio workspace" FontSize="30" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="HomeDescription" Text="Manage metadata, edit audio and convert formats in one place." Opacity="0.68" FontSize="14"/>
+                            <TextBlock Tag="HomeTitle" Text="Your audio workspace" FontSize="30" FontWeight="SemiBold"/>
+                            <TextBlock Tag="HomeDescription" Text="Manage metadata, edit audio and convert formats in one place." Opacity="0.68" FontSize="14"/>
                         </StackPanel>
                         <Grid Grid.Row="1" ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <Button Click="AddFiles_Click" HorizontalAlignment="Stretch" Padding="16" HorizontalContentAlignment="Left">
-                                <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="Add"/><StackPanel><TextBlock x:Name="QuickAddTitle" Text="Add audio files" FontWeight="SemiBold"/><TextBlock Text="Import tracks into your library" FontSize="12" Opacity="0.65"/></StackPanel></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="Add"/><StackPanel><TextBlock Tag="QuickAddTitle" Text="Add audio files" FontWeight="SemiBold"/><TextBlock Text="Import tracks into your library" FontSize="12" Opacity="0.65"/></StackPanel></StackPanel>
                             </Button>
                             <Button Grid.Column="1" Click="NewProject_Click" HorizontalAlignment="Stretch" Padding="16" HorizontalContentAlignment="Left">
-                                <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="NewFolder"/><StackPanel><TextBlock x:Name="QuickProjectTitle" Text="New project" FontWeight="SemiBold"/><TextBlock Text="Create a reusable workspace" FontSize="12" Opacity="0.65"/></StackPanel></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="NewFolder"/><StackPanel><TextBlock Tag="QuickProjectTitle" Text="New project" FontWeight="SemiBold"/><TextBlock Text="Create a reusable workspace" FontSize="12" Opacity="0.65"/></StackPanel></StackPanel>
                             </Button>
                             <Button Grid.Column="2" Click="GoConvert_Click" HorizontalAlignment="Stretch" Padding="16" HorizontalContentAlignment="Left">
-                                <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="Refresh"/><StackPanel><TextBlock x:Name="QuickConvertTitle" Text="Convert audio" FontWeight="SemiBold"/><TextBlock Text="Export to another format" FontSize="12" Opacity="0.65"/></StackPanel></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12"><SymbolIcon Symbol="Refresh"/><StackPanel><TextBlock Tag="QuickConvertTitle" Text="Convert audio" FontWeight="SemiBold"/><TextBlock Text="Export to another format" FontSize="12" Opacity="0.65"/></StackPanel></StackPanel>
                             </Button>
                         </Grid>
                         <Grid Grid.Row="2" ColumnSpacing="16">
@@ -65,7 +65,7 @@
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                                 <Grid RowSpacing="12">
                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                    <TextBlock x:Name="RecentTitle" Text="Recently added" FontSize="18" FontWeight="SemiBold"/>
+                                    <TextBlock Tag="RecentTitle" Text="Recently added" FontSize="18" FontWeight="SemiBold"/>
                                     <ListView x:Name="RecentList" Grid.Row="1" SelectionMode="Single" SelectionChanged="RecentList_SelectionChanged" Background="Transparent">
                                         <ListView.ItemTemplate>
                                             <DataTemplate>
@@ -82,10 +82,10 @@
                             </Border>
                             <StackPanel Grid.Column="1" Spacing="12">
                                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
-                                    <StackPanel Spacing="8"><TextBlock x:Name="OverviewTitle" Text="Library overview" FontSize="18" FontWeight="SemiBold"/><TextBlock x:Name="TrackCountText" Text="0 tracks" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="ProjectCountText" Text="No projects yet" Opacity="0.65"/></StackPanel>
+                                    <StackPanel Spacing="8"><TextBlock Tag="OverviewTitle" Text="Library overview" FontSize="18" FontWeight="SemiBold"/><TextBlock Tag="TrackCountText" Text="0 tracks" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="ProjectCountText" Text="No projects yet" Opacity="0.65"/></StackPanel>
                                 </Border>
                                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
-                                    <StackPanel Spacing="8"><TextBlock x:Name="TipTitle" Text="A note about quality" FontSize="16" FontWeight="SemiBold"/><TextBlock x:Name="TipText" Text="Lossless formats preserve the decoded source audio. Converting a lossy file to a lossless format cannot restore information that was already removed." TextWrapping="Wrap" Opacity="0.72"/></StackPanel>
+                                    <StackPanel Spacing="8"><TextBlock Tag="TipTitle" Text="A note about quality" FontSize="16" FontWeight="SemiBold"/><TextBlock Tag="TipText" Text="Lossless formats preserve the decoded source audio. Converting a lossy file to a lossless format cannot restore information that was already removed." TextWrapping="Wrap" Opacity="0.72"/></StackPanel>
                                 </Border>
                             </StackPanel>
                         </Grid>
@@ -94,7 +94,7 @@
                     <!-- Library -->
                     <Grid x:Name="LibraryView" Visibility="Collapsed" RowSpacing="16">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                        <StackPanel Spacing="4"><TextBlock x:Name="LibraryTitle" Text="Library" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="LibraryDescription" Text="Your imported audio files." Opacity="0.65"/></StackPanel>
+                        <StackPanel Spacing="4"><TextBlock Tag="LibraryTitle" Text="Library" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="LibraryDescription" Text="Your imported audio files." Opacity="0.65"/></StackPanel>
                         <CommandBar Grid.Row="1" DefaultLabelPosition="Right" IsOpen="False">
                             <AppBarButton Icon="Add" Label="Add files" Click="AddFiles_Click"/>
                             <AppBarButton Icon="Edit" Label="Edit selected" Click="GoEditor_Click"/>
@@ -119,25 +119,25 @@
                     <!-- Editor -->
                     <Grid x:Name="EditorView" Visibility="Collapsed" RowSpacing="16">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                        <StackPanel Spacing="4"><TextBlock x:Name="EditorTitle" Text="Audio editor" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="EditorDescription" Text="Edit tags and inspect the audio waveform." Opacity="0.65"/></StackPanel>
+                        <StackPanel Spacing="4"><TextBlock Tag="EditorTitle" Text="Audio editor" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="EditorDescription" Text="Edit tags and inspect the audio waveform." Opacity="0.65"/></StackPanel>
                         <Grid Grid.Row="1" ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <StackPanel Spacing="6"><TextBlock x:Name="EditorTrackHeader" Text="Selected track" FontWeight="SemiBold"/><ListView x:Name="EditorTrackCombo" Height="56" SelectionMode="Single" DisplayMemberPath="Name" SelectionChanged="EditorTrackCombo_SelectionChanged"/></StackPanel>
+                            <StackPanel Spacing="6"><TextBlock Tag="EditorTrackHeader" Text="Selected track" FontWeight="SemiBold"/><ListView x:Name="EditorTrackCombo" Height="56" SelectionMode="Single" DisplayMemberPath="Name" SelectionChanged="EditorTrackCombo_SelectionChanged"/></StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="8">
-                                <Button Click="Play_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Play"/><TextBlock x:Name="PlayLabel" Text="Play"/></StackPanel></Button.Content></Button>
-                                <Button Click="Stop_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Stop"/><TextBlock x:Name="StopLabel" Text="Stop"/></StackPanel></Button.Content></Button>
+                                <Button Click="Play_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Play"/><TextBlock Tag="PlayLabel" Text="Play"/></StackPanel></Button.Content></Button>
+                                <Button Click="Stop_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Stop"/><TextBlock Tag="StopLabel" Text="Stop"/></StackPanel></Button.Content></Button>
                             </StackPanel>
                         </Grid>
                         <Border Grid.Row="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12">
-                            <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><TextBlock x:Name="WaveformTitle" Text="Waveform preview" FontWeight="SemiBold"/><Canvas x:Name="WaveformCanvas" Grid.Row="1" Height="100" SizeChanged="WaveformCanvas_SizeChanged" /></Grid>
+                            <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><TextBlock Tag="WaveformTitle" Text="Waveform preview" FontWeight="SemiBold"/><Canvas x:Name="WaveformCanvas" Grid.Row="1" Height="100" SizeChanged="WaveformCanvas_SizeChanged" /></Grid>
                         </Border>
                         <Border Grid.Row="3" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="12">
                             <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                <TextBlock x:Name="TrimTitle" Text="Trim selection" FontWeight="SemiBold"/>
+                                <TextBlock Tag="TrimTitle" Text="Trim selection" FontWeight="SemiBold"/>
                                 <Grid Grid.Row="1" ColumnSpacing="18"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="4"><TextBlock x:Name="TrimStartText" Text="Start: 0:00"/><Slider x:Name="TrimStartSlider" Minimum="0" Maximum="1000" Value="0" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
-                                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock x:Name="TrimEndText" Text="End: full track"/><Slider x:Name="TrimEndSlider" Minimum="0" Maximum="1000" Value="1000" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
-                                    <Button Grid.Column="2" VerticalAlignment="Bottom" Click="ExportTrim_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock x:Name="TrimExportLabel" Text="Export selection"/></StackPanel></Button.Content></Button>
+                                    <StackPanel Spacing="4"><TextBlock Tag="TrimStartText" Text="Start: 0:00"/><Slider x:Name="TrimStartSlider" Minimum="0" Maximum="1000" Value="0" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Tag="TrimEndText" Text="End: full track"/><Slider x:Name="TrimEndSlider" Minimum="0" Maximum="1000" Value="1000" ValueChanged="TrimSlider_ValueChanged"/></StackPanel>
+                                    <Button Grid.Column="2" VerticalAlignment="Bottom" Click="ExportTrim_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock Tag="TrimExportLabel" Text="Export selection"/></StackPanel></Button.Content></Button>
                                 </Grid>
                             </Grid>
                         </Border>
@@ -145,7 +145,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <StackPanel Spacing="8">
                                 <Border Width="140" Height="140" CornerRadius="10" Background="{ThemeResource ControlFillColorSecondaryBrush}"><Image x:Name="CoverPreview" Stretch="UniformToFill"/></Border>
-                                <Button Click="ChooseCover_Click" HorizontalAlignment="Stretch"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Pictures"/><TextBlock x:Name="CoverButtonLabel" Text="Choose cover"/></StackPanel></Button.Content></Button>
+                                <Button Click="ChooseCover_Click" HorizontalAlignment="Stretch"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Pictures"/><TextBlock Tag="CoverButtonLabel" Text="Choose cover"/></StackPanel></Button.Content></Button>
                                 <CheckBox x:Name="OptimizeCheck" IsChecked="True" Content="Crop to 500 × 500"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Spacing="12">
@@ -163,32 +163,32 @@
                         </Grid>
                         <Grid Grid.Row="5" ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBlock x:Name="EditorStatusText" Text="Select a track to begin." VerticalAlignment="Center" Opacity="0.7"/>
-                            <Button Grid.Column="1" Click="ParseFilename_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Rename"/><TextBlock x:Name="ParseLabel" Text="Parse filename"/></StackPanel></Button.Content></Button>
-                            <Button Grid.Column="2" Click="SaveTags_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock x:Name="SaveTagsLabel" Text="Save tags"/></StackPanel></Button.Content></Button>
+                            <TextBlock Tag="EditorStatusText" Text="Select a track to begin." VerticalAlignment="Center" Opacity="0.7"/>
+                            <Button Grid.Column="1" Click="ParseFilename_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Rename"/><TextBlock Tag="ParseLabel" Text="Parse filename"/></StackPanel></Button.Content></Button>
+                            <Button Grid.Column="2" Click="SaveTags_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock Tag="SaveTagsLabel" Text="Save tags"/></StackPanel></Button.Content></Button>
                         </Grid>
                     </Grid>
 
                     <!-- Converter -->
                     <Grid x:Name="ConvertView" Visibility="Collapsed" RowSpacing="18">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                        <StackPanel Spacing="4"><TextBlock x:Name="ConvertTitle" Text="Audio converter" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="ConvertDescription" Text="Convert between popular audio formats with FFmpeg." Opacity="0.65"/></StackPanel>
+                        <StackPanel Spacing="4"><TextBlock Tag="ConvertTitle" Text="Audio converter" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="ConvertDescription" Text="Convert between popular audio formats with FFmpeg." Opacity="0.65"/></StackPanel>
                         <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                             <Grid ColumnSpacing="18" RowSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                <StackPanel Spacing="6"><TextBlock x:Name="FormatHeader" Text="Output format" FontWeight="SemiBold"/><ListView x:Name="FormatCombo" Height="150" SelectedIndex="0" SelectionMode="Single"><ListViewItem Content="MP3 — compressed" Tag="mp3"/><ListViewItem Content="WAV — PCM lossless" Tag="wav"/><ListViewItem Content="FLAC — lossless" Tag="flac"/><ListViewItem Content="AAC — compressed" Tag="aac"/><ListViewItem Content="M4A — AAC container" Tag="m4a"/><ListViewItem Content="OGG — Vorbis" Tag="ogg"/><ListViewItem Content="OPUS — efficient" Tag="opus"/><ListViewItem Content="WMA" Tag="wma"/></ListView></StackPanel>
-                                <StackPanel Grid.Column="1" Spacing="6"><TextBlock x:Name="QualityHeader" Text="Encoding quality" FontWeight="SemiBold"/><ListView x:Name="QualityCombo" Height="100" SelectedIndex="1" SelectionMode="Single"><ListViewItem Content="Small file"/><ListViewItem Content="High quality"/><ListViewItem Content="Lossless (when supported)"/></ListView></StackPanel>
-                                <TextBlock x:Name="QualityNote" Grid.Row="1" Grid.ColumnSpan="2" Text="Lossless output preserves the decoded source; lossy source audio cannot be restored." TextWrapping="Wrap" Opacity="0.68" FontSize="12"/>
+                                <StackPanel Spacing="6"><TextBlock Tag="FormatHeader" Text="Output format" FontWeight="SemiBold"/><ListView x:Name="FormatCombo" Height="150" SelectedIndex="0" SelectionMode="Single"><ListViewItem Content="MP3 — compressed" Tag="mp3"/><ListViewItem Content="WAV — PCM lossless" Tag="wav"/><ListViewItem Content="FLAC — lossless" Tag="flac"/><ListViewItem Content="AAC — compressed" Tag="aac"/><ListViewItem Content="M4A — AAC container" Tag="m4a"/><ListViewItem Content="OGG — Vorbis" Tag="ogg"/><ListViewItem Content="OPUS — efficient" Tag="opus"/><ListViewItem Content="WMA" Tag="wma"/></ListView></StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="6"><TextBlock Tag="QualityHeader" Text="Encoding quality" FontWeight="SemiBold"/><ListView x:Name="QualityCombo" Height="100" SelectedIndex="1" SelectionMode="Single"><ListViewItem Content="Small file"/><ListViewItem Content="High quality"/><ListViewItem Content="Lossless (when supported)"/></ListView></StackPanel>
+                                <TextBlock Tag="QualityNote" Grid.Row="1" Grid.ColumnSpan="2" Text="Lossless output preserves the decoded source; lossy source audio cannot be restored." TextWrapping="Wrap" Opacity="0.68" FontSize="12"/>
                             </Grid>
                         </Border>
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10"><Button Click="AddFiles_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Add"/><TextBlock x:Name="ConvertAddLabel" Text="Add files"/></StackPanel></Button.Content></Button><Button Click="BrowseFfmpeg_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="OpenFile"/><TextBlock x:Name="FfmpegBrowseLabel" Text="Locate FFmpeg"/></StackPanel></Button.Content></Button><TextBlock x:Name="FfmpegStatusText" VerticalAlignment="Center" Opacity="0.7"/></StackPanel>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10"><Button Click="AddFiles_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Add"/><TextBlock Tag="ConvertAddLabel" Text="Add files"/></StackPanel></Button.Content></Button><Button Click="BrowseFfmpeg_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="OpenFile"/><TextBlock Tag="FfmpegBrowseLabel" Text="Locate FFmpeg"/></StackPanel></Button.Content></Button><TextBlock Tag="FfmpegStatusText" VerticalAlignment="Center" Opacity="0.7"/></StackPanel>
                         <ListView x:Name="ConvertList" Grid.Row="3" SelectionMode="Multiple" DisplayMemberPath="Name" Background="Transparent"/>
-                        <Grid Grid.Row="4" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Spacing="6"><ProgressBar x:Name="ConvertProgress" Minimum="0" Maximum="100"/><TextBlock x:Name="ConvertStatusText" Text="Ready" Opacity="0.7" FontSize="12"/></StackPanel><Button Grid.Column="1" Click="Convert_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock x:Name="ConvertButtonLabel" Text="Convert selected"/></StackPanel></Button.Content></Button></Grid>
+                        <Grid Grid.Row="4" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Spacing="6"><ProgressBar x:Name="ConvertProgress" Minimum="0" Maximum="100"/><TextBlock Tag="ConvertStatusText" Text="Ready" Opacity="0.7" FontSize="12"/></StackPanel><Button Grid.Column="1" Click="Convert_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock Tag="ConvertButtonLabel" Text="Convert selected"/></StackPanel></Button.Content></Button></Grid>
                     </Grid>
 
                     <!-- Projects -->
                     <Grid x:Name="ProjectsView" Visibility="Collapsed" RowSpacing="16">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                        <StackPanel Spacing="4"><TextBlock x:Name="ProjectsTitle" Text="Projects" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="ProjectsDescription" Text="Save track lists and editing sessions as MpID projects." Opacity="0.65"/></StackPanel>
+                        <StackPanel Spacing="4"><TextBlock Tag="ProjectsTitle" Text="Projects" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="ProjectsDescription" Text="Save track lists and editing sessions as MpID projects." Opacity="0.65"/></StackPanel>
                         <CommandBar Grid.Row="1" DefaultLabelPosition="Right" IsOpen="False"><AppBarButton Icon="Add" Label="New project" Click="NewProject_Click"/><AppBarButton Icon="OpenFile" Label="Open project" Click="OpenProject_Click"/><AppBarButton Icon="Save" Label="Save project" Click="SaveProject_Click"/></CommandBar>
                         <ListView x:Name="ProjectList" Grid.Row="2" SelectionMode="Single" SelectionChanged="ProjectList_SelectionChanged" Background="Transparent"/>
                     </Grid>
@@ -196,17 +196,17 @@
                     <!-- Settings -->
                     <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                         <StackPanel Spacing="18" MaxWidth="760">
-                            <StackPanel Spacing="4"><TextBlock x:Name="SettingsTitle" Text="Settings" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="SettingsDescription" Text="Personalize MpID Studio." Opacity="0.65"/></StackPanel>
+                            <StackPanel Spacing="4"><TextBlock Tag="SettingsTitle" Text="Settings" FontSize="28" FontWeight="SemiBold"/><TextBlock Tag="SettingsDescription" Text="Personalize MpID Studio." Opacity="0.65"/></StackPanel>
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
-                                <StackPanel Spacing="14"><TextBlock x:Name="AppearanceTitle" Text="Appearance and language" FontSize="18" FontWeight="SemiBold"/>
-                                    <StackPanel Spacing="6"><TextBlock x:Name="LanguageHeader" Text="App language" FontWeight="SemiBold"/><ListView x:Name="LanguageCombo" Height="120" SelectedIndex="0" SelectionChanged="LanguageCombo_SelectionChanged"><ListViewItem Content="Use Windows language" Tag="auto"/><ListViewItem Content="English" Tag="en"/><ListViewItem Content="Deutsch" Tag="de"/></ListView></StackPanel>
-                                    <StackPanel Spacing="6"><TextBlock x:Name="ThemeHeader" Text="App theme" FontWeight="SemiBold"/><ListView x:Name="ThemeCombo" Height="120" SelectedIndex="0" SelectionChanged="ThemeCombo_SelectionChanged"><ListViewItem Content="Use Windows theme" Tag="default"/><ListViewItem Content="Light" Tag="light"/><ListViewItem Content="Dark" Tag="dark"/></ListView></StackPanel>
+                                <StackPanel Spacing="14"><TextBlock Tag="AppearanceTitle" Text="Appearance and language" FontSize="18" FontWeight="SemiBold"/>
+                                    <StackPanel Spacing="6"><TextBlock Tag="LanguageHeader" Text="App language" FontWeight="SemiBold"/><ListView x:Name="LanguageCombo" Height="120" SelectedIndex="0" SelectionChanged="LanguageCombo_SelectionChanged"><ListViewItem Content="Use Windows language" Tag="auto"/><ListViewItem Content="English" Tag="en"/><ListViewItem Content="Deutsch" Tag="de"/></ListView></StackPanel>
+                                    <StackPanel Spacing="6"><TextBlock Tag="ThemeHeader" Text="App theme" FontWeight="SemiBold"/><ListView x:Name="ThemeCombo" Height="120" SelectedIndex="0" SelectionChanged="ThemeCombo_SelectionChanged"><ListViewItem Content="Use Windows theme" Tag="default"/><ListViewItem Content="Light" Tag="light"/><ListViewItem Content="Dark" Tag="dark"/></ListView></StackPanel>
                                 </StackPanel>
                             </Border>
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
-                                <StackPanel Spacing="12"><TextBlock x:Name="AudioToolsTitle" Text="Audio tools" FontSize="18" FontWeight="SemiBold"/><TextBlock x:Name="FfmpegPathLabel" Text="FFmpeg executable path" Opacity="0.7"/><TextBox x:Name="FfmpegPathBox" PlaceholderText="ffmpeg.exe or full path"/><Button Click="SaveSettings_Click" HorizontalAlignment="Left"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock x:Name="SaveSettingsLabel" Text="Save settings"/></StackPanel></Button.Content></Button></StackPanel>
+                                <StackPanel Spacing="12"><TextBlock Tag="AudioToolsTitle" Text="Audio tools" FontSize="18" FontWeight="SemiBold"/><TextBlock Tag="FfmpegPathLabel" Text="FFmpeg executable path" Opacity="0.7"/><TextBox x:Name="FfmpegPathBox" PlaceholderText="ffmpeg.exe or full path"/><Button Click="SaveSettings_Click" HorizontalAlignment="Left"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock Tag="SaveSettingsLabel" Text="Save settings"/></StackPanel></Button.Content></Button></StackPanel>
                             </Border>
-                            <TextBlock x:Name="AboutText" Text="MpID Studio · Local-first audio workspace" Opacity="0.55"/>
+                            <TextBlock Tag="AboutText" Text="MpID Studio · Local-first audio workspace" Opacity="0.55"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
