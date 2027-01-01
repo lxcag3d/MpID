@@ -38,6 +38,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var micaBackdrop = new SystemBackdropElement { SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt }, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, IsHitTestVisible = false };
+        RootLayout.Children.Insert(0, micaBackdrop);
         _settingsFile = Path.Combine(_dataDirectory, "settings.json");
         Directory.CreateDirectory(_dataDirectory);
         LoadSettings();
