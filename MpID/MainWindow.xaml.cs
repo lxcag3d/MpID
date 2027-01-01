@@ -157,6 +157,9 @@ public sealed partial class MainWindow : Window
         _coverBytes = item.Cover;
         if (_coverBytes is not null) _ = ShowCoverAsync(_coverBytes); else CoverPreview.Source = null;
         EditorStatusText.Text = item.Name;
+        TrimStartSlider.Value = 0;
+        TrimEndSlider.Value = 1000;
+        UpdateTrimLabels();
         DrawWaveform(item.Path);
     }
 
@@ -273,6 +276,42 @@ public sealed partial class MainWindow : Window
             }
         }
         catch { EditorStatusText.Text = "Waveform preview is unavailable for this codec."; }
+    }
+
+    private void TrimSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e) => UpdateTrimLabels();
+
+    private void UpdateTrimLabels()
+    {
+        if (TrimStartSlider is null || TrimEndSlider is null || TrimStartText is null || TrimEndText is null) return;
+        var duration = (EditorTrackCombo?.SelectedItem as AudioEntry)?.Duration ?? TimeSpan.Zero;
+        var start = TimeSpan.FromTicks((long)(duration.Ticks * TrimStartSlider.Value / 1000));
+        var end = TimeSpan.FromTicks((long)(duration.Ticks * TrimEndSlider.Value / 1000));
+        TrimStartText.Text = $"Start: {start:mm\\:ss}";
+        TrimEndText.Text = $"End: {end:mm\\:ss}";
+    }
+
+    private async void ExportTrim_Click(object sender, RoutedEventArgs e)
+    {
+        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { EditorStatusText.Text = "Choose a track first."; return; }
+        var ffmpeg = ResolveFfmpeg();
+        if (ffmpeg is null) { EditorStatusText.Text = "FFmpeg is required for audio trimming. Configure it in Settings."; return; }
+        var duration = item.Duration.TotalSeconds;
+        var start = duration * TrimStartSlider.Value / 1000d;
+        var end = duration * TrimEndSlider.Value / 1000d;
+        if (end <= start) { EditorStatusText.Text = "The end position must be after the start position."; return; }
+        var outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "MpID Edits");
+        Directory.CreateDirectory(outputDirectory);
+        var output = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(item.Path) + "-trimmed.flac");
+        try
+        {
+            var info = new ProcessStartInfo { FileName = ffmpeg, UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
+            foreach (var arg in new[] { "-hide_banner", "-y", "-i", item.Path, "-map", "0:a:0", "-af", $"atrim=start={start.ToString("0.###", CultureInfo.InvariantCulture)}:end={end.ToString("0.###", CultureInfo.InvariantCulture)},asetpts=PTS-STARTPTS", "-c:a", "flac", output }) info.ArgumentList.Add(arg);
+            using var process = Process.Start(info) ?? throw new InvalidOperationException("FFmpeg could not be started.");
+            var error = await process.StandardError.ReadToEndAsync(); await process.WaitForExitAsync();
+            if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\\n').LastOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "FFmpeg failed.");
+            EditorStatusText.Text = $"Trimmed FLAC exported: {output}";
+        }
+        catch (Exception ex) { EditorStatusText.Text = "Trim failed: " + ex.Message; }
     }
 
     private void WaveformCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -487,6 +526,8 @@ public sealed partial class MainWindow : Window
         SaveTagsLabel.Text = de ? "Tags speichern" : "Save tags";
         ConvertTitle.Text = de ? "Audiokonverter" : "Audio converter";
         ConvertDescription.Text = de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.";
+        TrimTitle.Text = de ? "Ausschnitt schneiden" : "Trim selection";
+        TrimExportLabel.Text = de ? "Ausschnitt exportieren" : "Export selection";
         QualityNote.Text = de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source; lossy source audio cannot be restored.";
         ConvertAddLabel.Text = de ? "Dateien hinzufügen" : "Add files";
         FfmpegBrowseLabel.Text = de ? "FFmpeg suchen" : "Locate FFmpeg";
