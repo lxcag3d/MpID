@@ -299,10 +299,15 @@ public sealed partial class MainWindow : Window
 
     private void UpdateTrimLabels()
     {
-        if (TrimStartSlider is null || TrimEndSlider is null) return;
-        var startText = GetTextBlock("TrimStartText");
-        var endText = GetTextBlock("TrimEndText");
-        var duration = (GetListView("EditorTrackCombo")?.SelectedItem as AudioEntry)?.Duration ?? TimeSpan.Zero;
+        // The editor page is collapsed at startup. Its controls may not have
+        // entered the visual tree yet when the sliders raise ValueChanged.
+        // Treat missing controls as "not ready" instead of failing app startup.
+        var startText = FindTaggedTextBlock(this.Content as DependencyObject, "TrimStartText");
+        var endText = FindTaggedTextBlock(this.Content as DependencyObject, "TrimEndText");
+        var trackList = FindTaggedListView(this.Content as DependencyObject, "EditorTrackCombo");
+        if (startText is null || endText is null || trackList is null) return;
+
+        var duration = (trackList.SelectedItem as AudioEntry)?.Duration ?? TimeSpan.Zero;
         var start = TimeSpan.FromTicks((long)(duration.Ticks * TrimStartSlider.Value / 1000));
         var end = TimeSpan.FromTicks((long)(duration.Ticks * TrimEndSlider.Value / 1000));
         startText.Text = $"Start: {start:mm\\:ss}";
