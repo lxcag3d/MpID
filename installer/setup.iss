@@ -12,7 +12,6 @@ DefaultDirName={autopf}\MpID
 DefaultGroupName=MpID Studio
 OutputDir=..\artifacts
 OutputBaseFilename=MpID-Studio-Setup
-SetupIconFile=..\MpID\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
