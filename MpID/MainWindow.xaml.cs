@@ -560,11 +560,6 @@ public sealed partial class MainWindow : Window
             e.Handled = true;
             ZoomOut_Click(this, new RoutedEventArgs());
         }
-        else if (e.Key == Windows.System.VirtualKey.Escape)
-        {
-            e.Handled = true;
-            ClearSelection_Click(this, new RoutedEventArgs());
-        }
     }
 
     private async void DeleteSelection_Click(object sender, RoutedEventArgs e)
