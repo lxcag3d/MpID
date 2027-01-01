@@ -6,19 +6,19 @@
         Title="MpID Studio">
     <Grid x:Name="RootLayout" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="56"/>
+            <RowDefinition Height="68"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="56" Background="#FF292326" Padding="20,0,150,0" BorderBrush="#FF493137" BorderThickness="0,0,0,1">
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="68" Background="#FF1B1E25" Padding="20,0,150,0" BorderBrush="#FF343A43" BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Width="34" Height="34" CornerRadius="9" Background="#FF171719" BorderBrush="#FF5A3734" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                <Image Width="30" Height="30" Stretch="Uniform">
+            <Border Width="42" Height="42" CornerRadius="12" Background="#FF242832" BorderBrush="#FF414955" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                <Image Width="38" Height="38" Stretch="Uniform">
                     <Image.Source><SvgImageSource UriSource="ms-appx:///Assets/app.svg"/></Image.Source>
                 </Image>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="MpID Studio" FontSize="15" FontWeight="SemiBold" Foreground="#FFF7F4F3"/>
-                <TextBlock Text="AUDIO WORKSPACE" FontSize="9" CharacterSpacing="100" Foreground="#FFC19A93"/>
+                <TextBlock Text="MpID Studio" FontSize="16" FontWeight="SemiBold" Foreground="#FFF5F5F6"/>
+                <TextBlock Text="AUDIO WORKSPACE" FontSize="9" CharacterSpacing="120" Foreground="#FFE27661"/>
             </StackPanel>
         </Grid>
         <NavigationView x:Name="RootNav" Grid.Row="1"
@@ -151,14 +151,14 @@
                         </Grid>
                         <Border Grid.Row="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
                             <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Tag="WaveformTitle" Text="Timeline" FontWeight="SemiBold"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"><controls:Button Click="Play_Click" ToolTipService.ToolTip="Play / Pause (Space)"><FontIcon Glyph="&#xE768;"/></controls:Button><controls:Button Click="Stop_Click" ToolTipService.ToolTip="Stop"><FontIcon Glyph="&#xE71A;"/></controls:Button><controls:Button Click="DeleteSelection_Click" ToolTipService.ToolTip="Delete selected audio (Delete)"><FontIcon Glyph="&#xE74D;"/></controls:Button></StackPanel><Grid Grid.Row="1" RowSpacing="6">
-                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="220"/></Grid.RowDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="240"/></Grid.RowDefinitions>
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <Canvas x:Name="TimelineRulerCanvas" Height="28" SizeChanged="TimelineRulerCanvas_SizeChanged"/>
                                     <TextBlock x:Name="TimelineTimeText" Grid.Column="1" Text="00:00.000 – 00:00.000" FontFamily="Consolas" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </Grid>
-                                <Border Grid.Row="1" Background="#FF171A1F" CornerRadius="6">
-                                    <Canvas x:Name="WaveformCanvas" Height="220" SizeChanged="WaveformCanvas_SizeChanged"
+                                <Border Grid.Row="1" Background="#FF12161C" BorderBrush="#FF343B45" BorderThickness="1" CornerRadius="8">
+                                    <Canvas x:Name="WaveformCanvas" Height="240" SizeChanged="WaveformCanvas_SizeChanged"
                                             PointerPressed="WaveformCanvas_PointerPressed" PointerMoved="WaveformCanvas_PointerMoved"
                                             PointerReleased="WaveformCanvas_PointerReleased" />
                                 </Border>
