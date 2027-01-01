@@ -203,8 +203,6 @@
                                     <StackPanel Spacing="6"><TextBlock x:Name="ThemeHeader" Text="App theme" FontWeight="SemiBold"/><ListView x:Name="ThemeCombo" Height="120" SelectedIndex="0" SelectionChanged="ThemeCombo_SelectionChanged"><ListViewItem Content="Use Windows theme" Tag="default"/><ListViewItem Content="Light" Tag="light"/><ListViewItem Content="Dark" Tag="dark"/></ListView></StackPanel>
                                 </StackPanel>
                             </Border>
-                            <Border                                </StackPanel>
-                            </Border>
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                                 <StackPanel Spacing="12"><TextBlock x:Name="AudioToolsTitle" Text="Audio tools" FontSize="18" FontWeight="SemiBold"/><TextBlock x:Name="FfmpegPathLabel" Text="FFmpeg executable path" Opacity="0.7"/><TextBox x:Name="FfmpegPathBox" PlaceholderText="ffmpeg.exe or full path"/><Button Click="SaveSettings_Click" HorizontalAlignment="Left"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Save"/><TextBlock x:Name="SaveSettingsLabel" Text="Save settings"/></StackPanel></Button.Content></Button></StackPanel>
                             </Border>
