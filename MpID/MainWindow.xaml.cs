@@ -311,7 +311,7 @@ public sealed partial class MainWindow : Window
             foreach (var arg in new[] { "-hide_banner", "-y", "-i", item.Path, "-map", "0:a:0", "-af", $"atrim=start={start.ToString("0.###", CultureInfo.InvariantCulture)}:end={end.ToString("0.###", CultureInfo.InvariantCulture)},asetpts=PTS-STARTPTS", "-c:a", "flac", output }) info.ArgumentList.Add(arg);
             using var process = Process.Start(info) ?? throw new InvalidOperationException("FFmpeg could not be started.");
             var error = await process.StandardError.ReadToEndAsync(); await process.WaitForExitAsync();
-            if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\\n').LastOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "FFmpeg failed.");
+            if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\n').LastOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "FFmpeg failed.");
             EditorStatusText.Text = $"Trimmed FLAC exported: {output}";
         }
         catch (Exception ex) { EditorStatusText.Text = "Trim failed: " + ex.Message; }
