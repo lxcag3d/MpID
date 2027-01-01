@@ -16,6 +16,7 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
+SetupIconFile=..\MpID\Assets\app.ico
 Compression=lzma2
 SolidCompression=yes
 PrivilegesRequired=admin
