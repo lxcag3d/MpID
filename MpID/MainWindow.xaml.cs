@@ -82,9 +82,9 @@ public sealed partial class MainWindow : Window
             titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(0, 41, 35, 38);
             titleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 247, 244, 243);
             titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 75, 48, 48);
-            titleBar.ButtonHoverForegroundColor = Windows.UI.Colors.White;
+            titleBar.ButtonHoverForegroundColor = Windows.UI.Color.FromArgb(255, 255, 255, 255);
             titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 100, 54, 48);
-            titleBar.ButtonPressedForegroundColor = Windows.UI.Colors.White;
+            titleBar.ButtonPressedForegroundColor = Windows.UI.Color.FromArgb(255, 255, 255, 255);
             titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 34, 32, 35);
             titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 184, 176, 176);
         }
@@ -510,7 +510,7 @@ public sealed partial class MainWindow : Window
     private void RootLayout_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
     {
         var focused = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootLayout.XamlRoot);
-        if (focused is TextBox || focused is NumberBox || focused is PasswordBox) return;
+        if (focused is Microsoft.UI.Xaml.Controls.TextBox || focused is NumberBox || focused is PasswordBox) return;
         if (e.Key == Windows.System.VirtualKey.Space)
         {
             e.Handled = true;
@@ -550,12 +550,12 @@ public sealed partial class MainWindow : Window
         {
             ClearSelection_Click(this, new RoutedEventArgs()); e.Handled = true;
         }
-        else if (e.Key == Windows.System.VirtualKey.Add || e.Key == Windows.System.VirtualKey.OemPlus)
+        else if (e.Key == Windows.System.VirtualKey.Add)
         {
             e.Handled = true;
             ZoomIn_Click(this, new RoutedEventArgs());
         }
-        else if (e.Key == Windows.System.VirtualKey.Subtract || e.Key == Windows.System.VirtualKey.OemMinus)
+        else if (e.Key == Windows.System.VirtualKey.Subtract)
         {
             e.Handled = true;
             ZoomOut_Click(this, new RoutedEventArgs());
