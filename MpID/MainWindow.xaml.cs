@@ -77,16 +77,16 @@ public sealed partial class MainWindow : Window
         {
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             var titleBar = AppWindow.TitleBar;
-            titleBar.BackgroundColor = Windows.UI.Color.FromArgb(255, 41, 35, 38);
-            titleBar.ForegroundColor = Windows.UI.Color.FromArgb(255, 247, 244, 243);
-            titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(0, 41, 35, 38);
-            titleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 247, 244, 243);
-            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 75, 48, 48);
+            titleBar.BackgroundColor = Windows.UI.Color.FromArgb(255, 27, 30, 37);
+            titleBar.ForegroundColor = Windows.UI.Color.FromArgb(255, 245, 245, 246);
+            titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(0, 27, 30, 37);
+            titleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 235, 235, 238);
+            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 54, 60, 70);
             titleBar.ButtonHoverForegroundColor = Windows.UI.Color.FromArgb(255, 255, 255, 255);
-            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 100, 54, 48);
+            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 112, 57, 48);
             titleBar.ButtonPressedForegroundColor = Windows.UI.Color.FromArgb(255, 255, 255, 255);
-            titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 34, 32, 35);
-            titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 184, 176, 176);
+            titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 23, 26, 32);
+            titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 157, 163, 173);
         }
         catch { }
         RootLayout.KeyDown += RootLayout_KeyDown;
