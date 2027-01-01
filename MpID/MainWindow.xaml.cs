@@ -201,7 +201,9 @@ public sealed partial class MainWindow : Window
     private void EditorTrackCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) return;
-        _zoom = 1.0; _viewStart = 0; _playheadPosition = 0; _waveformPath = null; _waveformPeaks.Clear();
+        _zoom = 1.0; _viewStart = 0; _playheadPosition = 0; _selectionStart = 0; _selectionEnd = 0; _waveformPath = null; _waveformPeaks.Clear();
+        ZoomLevelText.Text = "100%";
+        TimelineTimeText.Text = $"00:00.000 – {item.Duration:mm\\:ss\\.fff}";
         TitleBox.Text = item.Title;
         ArtistBox.Text = item.Artist;
         AlbumBox.Text = item.Album;
