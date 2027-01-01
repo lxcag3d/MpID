@@ -33,6 +33,15 @@ jobs:
         run: |
           Get-ChildItem MpID/obj -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName, Length | Format-Table -AutoSize
           Get-ChildItem MpID/obj -Recurse -Include input.json,output.json,*.log -File -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "--- $($_.FullName) ---"; Get-Content $_.FullName }
+          $inputFile = Get-ChildItem MpID/obj -Recurse -Filter input.json -File | Select-Object -First 1
+          if ($inputFile) {
+            $compiler = Join-Path $env:USERPROFILE ".nuget/packages/microsoft.windowsappsdk.winui/2.0.12/tools/net472/XamlCompiler.exe"
+            $manualOutput = Join-Path $inputFile.DirectoryName "manual-output.json"
+            Write-Host "--- Re-running XamlCompiler directly ---"
+            & $compiler $inputFile.FullName $manualOutput
+            Write-Host "XamlCompiler exit code: $LASTEXITCODE"
+            if (Test-Path $manualOutput) { Get-Content $manualOutput }
+          }
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
