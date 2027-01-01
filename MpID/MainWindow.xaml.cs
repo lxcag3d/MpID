@@ -547,6 +547,21 @@ public sealed partial class MainWindow : Window
         AppearanceTitle.Text = de ? "Darstellung und Sprache" : "Appearance and language";
         AudioToolsTitle.Text = de ? "Audio-Werkzeuge" : "Audio tools";
         FfmpegPathLabel.Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
+        EditorTrackCombo.Header = de ? "Ausgewählter Titel" : "Selected track";
+        TitleBox.Header = de ? "Titel" : "Title";
+        ArtistBox.Header = de ? "Interpret" : "Artist";
+        AlbumBox.Header = de ? "Album" : "Album";
+        AlbumArtistBox.Header = de ? "Album-Interpret" : "Album artist";
+        GenreBox.Header = de ? "Genre" : "Genre";
+        YearBox.Header = de ? "Jahr" : "Year";
+        TrackNumberBox.Header = de ? "Titelnummer" : "Track number";
+        DiscNumberBox.Header = de ? "CD-Nummer" : "Disc number";
+        OptimizeCheck.Content = de ? "Auf 500 × 500 zuschneiden" : "Crop to 500 × 500";
+        FormatCombo.Header = de ? "Ausgabeformat" : "Output format";
+        QualityCombo.Header = de ? "Kodierungsqualität" : "Encoding quality";
+        LanguageCombo.Header = de ? "App-Sprache" : "App language";
+        ThemeCombo.Header = de ? "App-Design" : "App theme";
+        FfmpegPathBox.PlaceholderText = de ? "ffmpeg.exe oder vollständiger Pfad" : "ffmpeg.exe or full path";
         if (FormatCombo.Items.Count >= 8) { ((ComboBoxItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ComboBoxItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ComboBoxItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ComboBoxItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ComboBoxItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ComboBoxItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ComboBoxItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
         if (QualityCombo.Items.Count >= 3) { ((ComboBoxItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ComboBoxItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ComboBoxItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
         SaveSettingsLabel.Label = de ? "Einstellungen speichern" : "Save settings";
