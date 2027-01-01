@@ -356,7 +356,7 @@ public sealed partial class MainWindow : Window
     {
         if (TimelineRulerCanvas is null || TimelineRulerCanvas.ActualWidth <= 0) return;
         TimelineRulerCanvas.Children.Clear();
-        var track = GetListView("EditorTrackCombo").SelectedItem as AudioEntry;
+        var track = FindTaggedListView(this.Content as DependencyObject, "EditorTrackCombo")?.SelectedItem as AudioEntry;
         if (track is null || track.Duration.TotalSeconds <= 0) return;
         var width = TimelineRulerCanvas.ActualWidth;
         var duration = track.Duration.TotalSeconds;
