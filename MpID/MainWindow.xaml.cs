@@ -553,8 +553,6 @@ public sealed partial class MainWindow : Window
         _changingLanguage = false;
     }
 
-    private void GoEditor_Click(object sender, RoutedEventArgs e) => Navigate("editor");
-    private void GoConvert_Click(object sender, RoutedEventArgs e) => Navigate("convert");
 
 }
 
