@@ -12,7 +12,9 @@
         <Grid x:Name="AppTitleBar" Grid.Row="0" Height="56" Background="#FF292326" Padding="20,0,150,0" BorderBrush="#FF493137" BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border Width="34" Height="34" CornerRadius="9" Background="#FF171719" BorderBrush="#FF5A3734" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                <Image Source="ms-appx:///Assets/app.png" Width="30" Height="30" Stretch="Uniform" />
+                <Image Width="30" Height="30" Stretch="Uniform">
+                    <Image.Source><SvgImageSource UriSource="ms-appx:///Assets/app.svg"/></Image.Source>
+                </Image>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                 <TextBlock Text="MpID Studio" FontSize="15" FontWeight="SemiBold" Foreground="#FFF7F4F3"/>
