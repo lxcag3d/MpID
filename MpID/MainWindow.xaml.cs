@@ -128,8 +128,8 @@ public sealed partial class MainWindow : Window
 
     private void RefreshOverview()
     {
-        TrackCountText.Text = $"{_files.Count} {(_settings.Language == "de" ? "Titel" : "tracks")}";
-        ProjectCountText.Text = $"{_projects.Count} {(_settings.Language == "de" ? "Projekte" : "projects")}";
+        GetTextBlock("TrackCountText").Text = $"{_files.Count} {(_settings.Language == "de" ? "Titel" : "tracks")}";
+        GetTextBlock("ProjectCountText").Text = $"{_projects.Count} {(_settings.Language == "de" ? "Projekte" : "projects")}";
         FileCountPlaceholder();
     }
     private void FileCountPlaceholder() { }
@@ -161,7 +161,7 @@ public sealed partial class MainWindow : Window
         DiscNumberBox.Value = item.Disc;
         _coverBytes = item.Cover;
         if (_coverBytes is not null) _ = ShowCoverAsync(_coverBytes); else CoverPreview.Source = null;
-        EditorStatusText.Text = item.Name;
+        GetTextBlock("EditorStatusText").Text = item.Name;
         TrimStartSlider.Value = 0;
         TrimEndSlider.Value = 1000;
         UpdateTrimLabels();
@@ -177,7 +177,7 @@ public sealed partial class MainWindow : Window
             await bitmap.SetSourceAsync(stream.AsRandomAccessStream());
             CoverPreview.Source = bitmap;
         }
-        catch { EditorStatusText.Text = "Cover image could not be decoded."; }
+        catch { GetTextBlock("EditorStatusText").Text = "Cover image could not be decoded."; }
     }
 
     private async void ChooseCover_Click(object sender, RoutedEventArgs e)
@@ -194,7 +194,7 @@ public sealed partial class MainWindow : Window
     private async void SaveTags_Click(object sender, RoutedEventArgs e)
     {
         var selected = EditorTrackCombo.SelectedItem as AudioEntry;
-        if (selected is null) { EditorStatusText.Text = "Choose a track first."; return; }
+        if (selected is null) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         try
         {
             var cover = _coverBytes;
@@ -216,10 +216,10 @@ public sealed partial class MainWindow : Window
             selected.Title = TitleBox.Text.Trim(); selected.Artist = ArtistBox.Text.Trim(); selected.Album = AlbumBox.Text.Trim();
             selected.AlbumArtist = AlbumArtistBox.Text.Trim(); selected.Genre = GenreBox.Text.Trim();
             selected.Year = (uint)Math.Clamp(YearBox.Value, 0, 9999); selected.Track = (uint)Math.Clamp(TrackNumberBox.Value, 0, 999); selected.Disc = (uint)Math.Clamp(DiscNumberBox.Value, 0, 99); selected.Cover = cover;
-            EditorStatusText.Text = "Tags saved successfully.";
+            GetTextBlock("EditorStatusText").Text = "Tags saved successfully.";
             RefreshOverview();
         }
-        catch (Exception ex) { EditorStatusText.Text = "Save failed: " + ex.Message; }
+        catch (Exception ex) { GetTextBlock("EditorStatusText").Text = "Save failed: " + ex.Message; }
     }
 
     private static string[] SplitPeople(string value) => value.Split(new[] { ';', ',' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
@@ -246,7 +246,7 @@ public sealed partial class MainWindow : Window
         var parsed = ParseName(Path.GetFileNameWithoutExtension(item.Path));
         if (!string.IsNullOrWhiteSpace(parsed.Artist)) ArtistBox.Text = parsed.Artist;
         TitleBox.Text = parsed.Title;
-        EditorStatusText.Text = "Filename parsed.";
+        GetTextBlock("EditorStatusText").Text = "Filename parsed.";
     }
 
     private void DrawWaveform(string path)
@@ -280,7 +280,7 @@ public sealed partial class MainWindow : Window
                 WaveformCanvas.Children.Add(rect);
             }
         }
-        catch { EditorStatusText.Text = "Waveform preview is unavailable for this codec."; }
+        catch { GetTextBlock("EditorStatusText").Text = "Waveform preview is unavailable for this codec."; }
     }
 
     private void TrimSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e) => UpdateTrimLabels();
@@ -291,19 +291,19 @@ public sealed partial class MainWindow : Window
         var duration = (EditorTrackCombo?.SelectedItem as AudioEntry)?.Duration ?? TimeSpan.Zero;
         var start = TimeSpan.FromTicks((long)(duration.Ticks * TrimStartSlider.Value / 1000));
         var end = TimeSpan.FromTicks((long)(duration.Ticks * TrimEndSlider.Value / 1000));
-        TrimStartText.Text = $"Start: {start:mm\\:ss}";
-        TrimEndText.Text = $"End: {end:mm\\:ss}";
+        startText.Text = $"Start: {start:mm\\:ss}";
+        endText.Text = $"End: {end:mm\\:ss}";
     }
 
     private async void ExportTrim_Click(object sender, RoutedEventArgs e)
     {
-        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { EditorStatusText.Text = "Choose a track first."; return; }
+        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         var ffmpeg = ResolveFfmpeg();
-        if (ffmpeg is null) { EditorStatusText.Text = "FFmpeg is required for audio trimming. Configure it in Settings."; return; }
+        if (ffmpeg is null) { GetTextBlock("EditorStatusText").Text = "FFmpeg is required for audio trimming. Configure it in Settings."; return; }
         var duration = item.Duration.TotalSeconds;
         var start = duration * TrimStartSlider.Value / 1000d;
         var end = duration * TrimEndSlider.Value / 1000d;
-        if (end <= start) { EditorStatusText.Text = "The end position must be after the start position."; return; }
+        if (end <= start) { GetTextBlock("EditorStatusText").Text = "The end position must be after the start position."; return; }
         var outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "MpID Edits");
         Directory.CreateDirectory(outputDirectory);
         var output = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(item.Path) + "-trimmed.flac");
@@ -314,9 +314,9 @@ public sealed partial class MainWindow : Window
             using var process = Process.Start(info) ?? throw new InvalidOperationException("FFmpeg could not be started.");
             var error = await process.StandardError.ReadToEndAsync(); await process.WaitForExitAsync();
             if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\n').LastOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "FFmpeg failed.");
-            EditorStatusText.Text = $"Trimmed FLAC exported: {output}";
+            GetTextBlock("EditorStatusText").Text = $"Trimmed FLAC exported: {output}";
         }
-        catch (Exception ex) { EditorStatusText.Text = "Trim failed: " + ex.Message; }
+        catch (Exception ex) { GetTextBlock("EditorStatusText").Text = "Trim failed: " + ex.Message; }
     }
 
     private void WaveformCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -326,7 +326,7 @@ public sealed partial class MainWindow : Window
 
     private void Play_Click(object sender, RoutedEventArgs e)
     {
-        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { EditorStatusText.Text = "Choose a track first."; return; }
+        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         try
         {
             StopPlayback();
@@ -335,12 +335,12 @@ public sealed partial class MainWindow : Window
             _waveOut.Init(_audioReader);
             _waveOut.Play();
             _playbackTimer?.Start();
-            EditorStatusText.Text = "Playing: " + item.Name;
+            GetTextBlock("EditorStatusText").Text = "Playing: " + item.Name;
         }
-        catch (Exception ex) { StopPlayback(); EditorStatusText.Text = "Playback unavailable: " + ex.Message; }
+        catch (Exception ex) { StopPlayback(); GetTextBlock("EditorStatusText").Text = "Playback unavailable: " + ex.Message; }
     }
 
-    private void Stop_Click(object sender, RoutedEventArgs e) { StopPlayback(); EditorStatusText.Text = "Playback stopped."; }
+    private void Stop_Click(object sender, RoutedEventArgs e) { StopPlayback(); GetTextBlock("EditorStatusText").Text = "Playback stopped."; }
     private void StopPlayback()
     {
         _playbackTimer?.Stop();
@@ -382,7 +382,7 @@ public sealed partial class MainWindow : Window
             if (!_projects.Contains(file.Path)) _projects.Add(file.Path);
             RefreshOverview(); Navigate("library");
         }
-        catch (Exception ex) { EditorStatusText.Text = "Could not open project: " + ex.Message; }
+        catch (Exception ex) { GetTextBlock("EditorStatusText").Text = "Could not open project: " + ex.Message; }
     }
 
     private async void SaveProject_Click(object sender, RoutedEventArgs e)
@@ -397,9 +397,9 @@ public sealed partial class MainWindow : Window
             var project = new ProjectDocument { Name = Path.GetFileNameWithoutExtension(_currentProjectPath), Files = _files.Select(x => x.Path).ToList(), Updated = DateTimeOffset.Now };
             await File.WriteAllTextAsync(_currentProjectPath, JsonSerializer.Serialize(project, new JsonSerializerOptions { WriteIndented = true }));
             if (!_projects.Contains(_currentProjectPath)) _projects.Add(_currentProjectPath);
-            RefreshOverview(); EditorStatusText.Text = "Project saved.";
+            RefreshOverview(); GetTextBlock("EditorStatusText").Text = "Project saved.";
         }
-        catch (Exception ex) { EditorStatusText.Text = "Project save failed: " + ex.Message; }
+        catch (Exception ex) { GetTextBlock("EditorStatusText").Text = "Project save failed: " + ex.Message; }
     }
 
     private async void ProjectList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -419,9 +419,9 @@ public sealed partial class MainWindow : Window
     {
         var selected = ConvertList.SelectedItems.Cast<AudioEntry>().ToList();
         if (selected.Count == 0) selected = _files.ToList();
-        if (selected.Count == 0) { ConvertStatusText.Text = "Add or select audio files first."; return; }
+        if (selected.Count == 0) { GetTextBlock("ConvertStatusText").Text = "Add or select audio files first."; return; }
         var ffmpeg = ResolveFfmpeg();
-        if (ffmpeg is null) { ConvertStatusText.Text = "FFmpeg not found. Set its path in Settings."; return; }
+        if (ffmpeg is null) { GetTextBlock("ConvertStatusText").Text = "FFmpeg not found. Set its path in Settings."; return; }
         var tag = (FormatCombo.SelectedItem as ListViewItem)?.Tag?.ToString() ?? "mp3";
         var quality = QualityCombo.SelectedIndex;
         var outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "MpID Exports");
@@ -449,12 +449,12 @@ public sealed partial class MainWindow : Window
                 using var process = new Process { StartInfo = new ProcessStartInfo { FileName = ffmpeg, Arguments = args, UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true } };
                 process.Start(); var error = await process.StandardError.ReadToEndAsync(); await process.WaitForExitAsync();
                 if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\n').LastOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? "FFmpeg failed.");
-                ConvertStatusText.Text = $"Converted {i + 1}/{selected.Count}: {Path.GetFileName(output)}";
+                GetTextBlock("ConvertStatusText").Text = $"Converted {i + 1}/{selected.Count}: {Path.GetFileName(output)}";
             }
-            catch (Exception ex) { ConvertStatusText.Text = $"Conversion failed: {ex.Message}"; }
+            catch (Exception ex) { GetTextBlock("ConvertStatusText").Text = $"Conversion failed: {ex.Message}"; }
             ConvertProgress.Value = (i + 1) * 100.0 / selected.Count;
         }
-        ConvertStatusText.Text = $"Finished. Output: {outputDirectory}";
+        GetTextBlock("ConvertStatusText").Text = $"Finished. Output: {outputDirectory}";
     }
 
     private string? ResolveFfmpeg()
@@ -474,7 +474,7 @@ public sealed partial class MainWindow : Window
         FfmpegPathBox.Text = file.Path; _settings.FfmpegPath = file.Path; SaveSettings(); UpdateFfmpegStatus();
     }
 
-    private void UpdateFfmpegStatus() => FfmpegStatusText.Text = ResolveFfmpeg() is null ? "FFmpeg not configured" : "FFmpeg ready";
+    private void UpdateFfmpegStatus() => GetTextBlock("FfmpegStatusText").Text = ResolveFfmpeg() is null ? "FFmpeg not configured" : "FFmpeg ready";
     private void LoadSettings()
     {
         try { if (File.Exists(_settingsFile)) _settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsFile)) ?? new(); } catch { }
@@ -506,50 +506,71 @@ public sealed partial class MainWindow : Window
         var theme = _settings.Theme switch { "light" => ElementTheme.Light, "dark" => ElementTheme.Dark, _ => ElementTheme.Default };
         RootNav.RequestedTheme = theme;
     }
+    // TextBlock references are resolved by Tag rather than generated x:Name fields.
+    // This avoids WinUI compiled-XAML field casts that have caused startup failures on some runtimes.
+    private TextBlock GetTextBlock(string key)
+    {
+        if (FindTaggedTextBlock(this.Content as DependencyObject, key) is { } result) return result;
+        throw new InvalidOperationException($"The text element '{key}' could not be found in the visual tree.");
+    }
+
+    private static TextBlock? FindTaggedTextBlock(DependencyObject? root, string key)
+    {
+        if (root is null) return null;
+        if (root is TextBlock textBlock && root is FrameworkElement element && string.Equals(element.Tag as string, key, StringComparison.Ordinal)) return textBlock;
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var found = FindTaggedTextBlock(VisualTreeHelper.GetChild(root, i), key);
+            if (found is not null) return found;
+        }
+        return null;
+    }
+
     private void ApplyLanguage()
     {
         var de = ActiveLanguage() == "de";
         _changingLanguage = true;
-        BrandSubtitle.Text = de ? "Audio-Arbeitsbereich" : "Audio workspace";
+        GetTextBlock("BrandSubtitle").Text = de ? "Audio-Arbeitsbereich" : "Audio workspace";
         var navItems = RootNav.MenuItems.OfType<NavigationViewItem>().ToList();
         if (navItems.Count >= 5) { navItems[0].Content = de ? "Start" : "Home"; navItems[1].Content = de ? "Mediathek" : "Library"; navItems[2].Content = de ? "Audio-Editor" : "Audio editor"; navItems[3].Content = de ? "Konverter" : "Converter"; navItems[4].Content = de ? "Projekte" : "Projects"; }
         var settingsItem = RootNav.FooterMenuItems.OfType<NavigationViewItem>().FirstOrDefault();
         if (settingsItem is not null) settingsItem.Content = de ? "Einstellungen" : "Settings";
-        HomeTitle.Text = de ? "Dein Audio-Arbeitsbereich" : "Your audio workspace";
-        HomeDescription.Text = de ? "Metadaten verwalten, Audio bearbeiten und Formate konvertieren." : "Manage metadata, edit audio and convert formats in one place.";
-        QuickAddTitle.Text = de ? "Audiodateien hinzufügen" : "Add audio files";
-        QuickProjectTitle.Text = de ? "Neues Projekt" : "New project";
-        QuickConvertTitle.Text = de ? "Audio konvertieren" : "Convert audio";
-        RecentTitle.Text = de ? "Zuletzt hinzugefügt" : "Recently added";
-        OverviewTitle.Text = de ? "Bibliotheksübersicht" : "Library overview";
-        TipTitle.Text = de ? "Hinweis zur Qualität" : "A note about quality";
-        TipText.Text = de ? "Verlustfreie Formate erhalten das dekodierte Quellaudio. Bereits entfernte Informationen aus verlustbehafteten Dateien lassen sich nicht wiederherstellen." : "Lossless formats preserve the decoded source audio. Converting a lossy file to a lossless format cannot restore information that was already removed.";
-        LibraryTitle.Text = de ? "Mediathek" : "Library";
-        LibraryDescription.Text = de ? "Deine importierten Audiodateien." : "Your imported audio files.";
-        EditorTitle.Text = de ? "Audio-Editor" : "Audio editor";
-        EditorDescription.Text = de ? "Tags bearbeiten und die Audio-Wellenform ansehen." : "Edit tags and inspect the audio waveform.";
-        PlayLabel.Text = de ? "Wiedergabe" : "Play";
-        StopLabel.Text = de ? "Stopp" : "Stop";
-        WaveformTitle.Text = de ? "Wellenform-Vorschau" : "Waveform preview";
-        CoverButtonLabel.Text = de ? "Cover auswählen" : "Choose cover";
-        ParseLabel.Text = de ? "Dateiname auswerten" : "Parse filename";
-        SaveTagsLabel.Text = de ? "Tags speichern" : "Save tags";
-        ConvertTitle.Text = de ? "Audiokonverter" : "Audio converter";
-        ConvertDescription.Text = de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.";
-        TrimTitle.Text = de ? "Ausschnitt schneiden" : "Trim selection";
-        TrimExportLabel.Text = de ? "Ausschnitt exportieren" : "Export selection";
-        QualityNote.Text = de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source; lossy source audio cannot be restored.";
-        ConvertAddLabel.Text = de ? "Dateien hinzufügen" : "Add files";
-        FfmpegBrowseLabel.Text = de ? "FFmpeg suchen" : "Locate FFmpeg";
-        ConvertButtonLabel.Text = de ? "Auswahl konvertieren" : "Convert selected";
-        ProjectsTitle.Text = de ? "Projekte" : "Projects";
-        ProjectsDescription.Text = de ? "Dateilisten und Bearbeitungssitzungen als MpID-Projekte speichern." : "Save track lists and editing sessions as MpID projects.";
-        SettingsTitle.Text = de ? "Einstellungen" : "Settings";
-        SettingsDescription.Text = de ? "MpID Studio anpassen." : "Personalize MpID Studio.";
-        AppearanceTitle.Text = de ? "Darstellung und Sprache" : "Appearance and language";
-        AudioToolsTitle.Text = de ? "Audio-Werkzeuge" : "Audio tools";
-        FfmpegPathLabel.Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
-        EditorTrackHeader.Text = de ? "Ausgewählter Titel" : "Selected track";
+        GetTextBlock("HomeTitle").Text = de ? "Dein Audio-Arbeitsbereich" : "Your audio workspace";
+        GetTextBlock("HomeDescription").Text = de ? "Metadaten verwalten, Audio bearbeiten und Formate konvertieren." : "Manage metadata, edit audio and convert formats in one place.";
+        GetTextBlock("QuickAddTitle").Text = de ? "Audiodateien hinzufügen" : "Add audio files";
+        GetTextBlock("QuickProjectTitle").Text = de ? "Neues Projekt" : "New project";
+        GetTextBlock("QuickConvertTitle").Text = de ? "Audio konvertieren" : "Convert audio";
+        GetTextBlock("RecentTitle").Text = de ? "Zuletzt hinzugefügt" : "Recently added";
+        GetTextBlock("OverviewTitle").Text = de ? "Bibliotheksübersicht" : "Library overview";
+        GetTextBlock("TipTitle").Text = de ? "Hinweis zur Qualität" : "A note about quality";
+        GetTextBlock("TipText").Text = de ? "Verlustfreie Formate erhalten das dekodierte Quellaudio. Bereits entfernte Informationen aus verlustbehafteten Dateien lassen sich nicht wiederherstellen." : "Lossless formats preserve the decoded source audio. Converting a lossy file to a lossless format cannot restore information that was already removed.";
+        GetTextBlock("LibraryTitle").Text = de ? "Mediathek" : "Library";
+        GetTextBlock("LibraryDescription").Text = de ? "Deine importierten Audiodateien." : "Your imported audio files.";
+        GetTextBlock("EditorTitle").Text = de ? "Audio-Editor" : "Audio editor";
+        GetTextBlock("EditorDescription").Text = de ? "Tags bearbeiten und die Audio-Wellenform ansehen." : "Edit tags and inspect the audio waveform.";
+        GetTextBlock("PlayLabel").Text = de ? "Wiedergabe" : "Play";
+        GetTextBlock("StopLabel").Text = de ? "Stopp" : "Stop";
+        GetTextBlock("WaveformTitle").Text = de ? "Wellenform-Vorschau" : "Waveform preview";
+        GetTextBlock("CoverButtonLabel").Text = de ? "Cover auswählen" : "Choose cover";
+        GetTextBlock("ParseLabel").Text = de ? "Dateiname auswerten" : "Parse filename";
+        GetTextBlock("SaveTagsLabel").Text = de ? "Tags speichern" : "Save tags";
+        GetTextBlock("ConvertTitle").Text = de ? "Audiokonverter" : "Audio converter";
+        GetTextBlock("ConvertDescription").Text = de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.";
+        GetTextBlock("TrimTitle").Text = de ? "Ausschnitt schneiden" : "Trim selection";
+        GetTextBlock("TrimExportLabel").Text = de ? "Ausschnitt exportieren" : "Export selection";
+        GetTextBlock("QualityNote").Text = de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source; lossy source audio cannot be restored.";
+        GetTextBlock("ConvertAddLabel").Text = de ? "Dateien hinzufügen" : "Add files";
+        GetTextBlock("FfmpegBrowseLabel").Text = de ? "FFmpeg suchen" : "Locate FFmpeg";
+        GetTextBlock("ConvertButtonLabel").Text = de ? "Auswahl konvertieren" : "Convert selected";
+        GetTextBlock("ProjectsTitle").Text = de ? "Projekte" : "Projects";
+        GetTextBlock("ProjectsDescription").Text = de ? "Dateilisten und Bearbeitungssitzungen als MpID-Projekte speichern." : "Save track lists and editing sessions as MpID projects.";
+        GetTextBlock("SettingsTitle").Text = de ? "Einstellungen" : "Settings";
+        GetTextBlock("SettingsDescription").Text = de ? "MpID Studio anpassen." : "Personalize MpID Studio.";
+        GetTextBlock("AppearanceTitle").Text = de ? "Darstellung und Sprache" : "Appearance and language";
+        GetTextBlock("AudioToolsTitle").Text = de ? "Audio-Werkzeuge" : "Audio tools";
+        GetTextBlock("FfmpegPathLabel").Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
+        GetTextBlock("EditorTrackHeader").Text = de ? "Ausgewählter Titel" : "Selected track";
         TitleBox.Header = de ? "Titel" : "Title";
         ArtistBox.Header = de ? "Interpret" : "Artist";
         AlbumBox.Header = de ? "Album" : "Album";
@@ -559,14 +580,14 @@ public sealed partial class MainWindow : Window
         TrackNumberBox.Header = de ? "Titelnummer" : "Track number";
         DiscNumberBox.Header = de ? "CD-Nummer" : "Disc number";
         OptimizeCheck.Content = de ? "Auf 500 × 500 zuschneiden" : "Crop to 500 × 500";
-        FormatHeader.Text = de ? "Ausgabeformat" : "Output format";
-        QualityHeader.Text = de ? "Kodierungsqualität" : "Encoding quality";
-        LanguageHeader.Text = de ? "App-Sprache" : "App language";
-        ThemeHeader.Text = de ? "App-Design" : "App theme";
+        GetTextBlock("FormatHeader").Text = de ? "Ausgabeformat" : "Output format";
+        GetTextBlock("QualityHeader").Text = de ? "Kodierungsqualität" : "Encoding quality";
+        GetTextBlock("LanguageHeader").Text = de ? "App-Sprache" : "App language";
+        GetTextBlock("ThemeHeader").Text = de ? "App-Design" : "App theme";
         FfmpegPathBox.PlaceholderText = de ? "ffmpeg.exe oder vollständiger Pfad" : "ffmpeg.exe or full path";
         if (FormatCombo.Items.Count >= 8) { ((ListViewItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ListViewItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ListViewItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ListViewItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ListViewItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ListViewItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ListViewItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
         if (QualityCombo.Items.Count >= 3) { ((ListViewItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ListViewItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ListViewItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
-        SaveSettingsLabel.Text = de ? "Einstellungen speichern" : "Save settings";
+        GetTextBlock("SaveSettingsLabel").Text = de ? "Einstellungen speichern" : "Save settings";
         _changingLanguage = false;
     }
 
