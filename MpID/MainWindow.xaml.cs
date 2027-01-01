@@ -277,6 +277,8 @@ public sealed partial class MainWindow : Window
             await Task.Run(() =>
             {
                 using var audio = TagLib.File.Create(selected.Path);
+                var originalPictures = audio.Tag.Pictures?.ToArray() ?? Array.Empty<IPicture>();
+                var artworkChanged = false;
                 audio.Tag.Title = title;
                 audio.Tag.Performers = performers;
                 audio.Tag.Album = album;
@@ -301,11 +303,26 @@ public sealed partial class MainWindow : Window
                                     Description = "Front cover"
                                 }
                             };
+                            artworkChanged = true;
                         }
-                        catch (ArgumentException) { /* Keep metadata saving even if a codec rejects the embedded artwork. */ }
+                        catch (ArgumentException)
+                        {
+                            coverWarning = " Tags saved; this audio format rejected the new cover image.";
+                        }
                     }
                 }
-                audio.Save();
+                try
+                {
+                    audio.Save();
+                }
+                catch (ArgumentException) when (artworkChanged)
+                {
+                    // Retry the metadata write with the original artwork. Some
+                    // container/tag combinations reject newly embedded pictures.
+                    audio.Tag.Pictures = originalPictures;
+                    audio.Save();
+                    coverWarning = " Tags saved; the previous cover was kept because this file rejected the new artwork.";
+                }
             });
             selected.Title = title;
             selected.Artist = artist;
