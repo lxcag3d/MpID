@@ -47,6 +47,9 @@ public sealed partial class MainWindow : Window
     private string? _waveformPath;
     private readonly List<float> _waveformPeaks = new();
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetKeyState(int virtualKey);
+
     public MainWindow()
     {
         // XAML controls inside NavigationView.Content are not guaranteed to be
@@ -539,7 +542,7 @@ public sealed partial class MainWindow : Window
             e.Handled = true;
             ZoomFit_Click(this, new RoutedEventArgs());
         }
-        else if (e.Key == Windows.System.VirtualKey.A)
+        else if (e.Key == Windows.System.VirtualKey.A && (GetKeyState(0x11) & 0x8000) != 0)
         {
             SelectAll_Click(this, new RoutedEventArgs()); e.Handled = true;
         }
