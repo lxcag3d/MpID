@@ -487,12 +487,12 @@ public sealed partial class MainWindow : Window
     private void SaveSettings_Click(object sender, RoutedEventArgs e) { _settings.FfmpegPath = FfmpegPathBox.Text.Trim(); SaveSettings(); UpdateFfmpegStatus(); }
     private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_changingLanguage || LanguageCombo.SelectedItem is not ComboBoxItem item) return;
+        if (_changingLanguage || LanguageCombo.SelectedItem is not ListViewItem item) return;
         _settings.Language = item.Tag?.ToString() ?? "auto"; SaveSettings(); ApplyLanguage();
     }
     private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_changingTheme || ThemeCombo.SelectedItem is not ComboBoxItem item) return;
+        if (_changingTheme || ThemeCombo.SelectedItem is not ListViewItem item) return;
         _settings.Theme = item.Tag?.ToString() ?? "default"; SaveSettings(); ApplyTheme();
     }
     private string ActiveLanguage()
@@ -564,8 +564,8 @@ public sealed partial class MainWindow : Window
         LanguageHeader.Text = de ? "App-Sprache" : "App language";
         ThemeHeader.Text = de ? "App-Design" : "App theme";
         FfmpegPathBox.PlaceholderText = de ? "ffmpeg.exe oder vollständiger Pfad" : "ffmpeg.exe or full path";
-        if (FormatCombo.Items.Count >= 8) { ((ListViewItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ComboBoxItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ComboBoxItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ComboBoxItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ComboBoxItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ComboBoxItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ComboBoxItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
-        if (QualityCombo.Items.Count >= 3) { ((ComboBoxItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ComboBoxItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ComboBoxItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
+        if (FormatCombo.Items.Count >= 8) { ((ListViewItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ListViewItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ListViewItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ListViewItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ListViewItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ListViewItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ListViewItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
+        if (QualityCombo.Items.Count >= 3) { ((ListViewItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ListViewItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ListViewItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
         SaveSettingsLabel.Text = de ? "Einstellungen speichern" : "Save settings";
         _changingLanguage = false;
     }
