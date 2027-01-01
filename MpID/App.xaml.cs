@@ -24,8 +24,26 @@ public partial class App : Application
             var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MpID");
             Directory.CreateDirectory(directory);
             var logPath = Path.Combine(directory, "startup-error.txt");
-            File.WriteAllText(logPath, ex.ToString());
-            MessageBoxW(0, $"MpID konnte nicht gestartet werden.\n\n{ex.Message}\n\n{logPath}", "MpID – Startfehler", 0x10);
+            var details = new System.Text.StringBuilder();
+            details.AppendLine("MpID startup failure");
+            details.AppendLine($"Time: {DateTimeOffset.Now:O}");
+            details.AppendLine($"OS: {Environment.OSVersion}");
+            details.AppendLine($"Runtime: {RuntimeInformation.FrameworkDescription}");
+            details.AppendLine($"App: {typeof(App).Assembly.GetName().Version}");
+            details.AppendLine($"HRESULT: 0x{ex.HResult:X8}");
+            details.AppendLine();
+            details.AppendLine(ex.ToString());
+
+            if (ex.Data.Count > 0)
+            {
+                details.AppendLine();
+                details.AppendLine("Exception data:");
+                foreach (System.Collections.DictionaryEntry item in ex.Data)
+                    details.AppendLine($"{item.Key}: {item.Value}");
+            }
+
+            File.WriteAllText(logPath, details.ToString());
+            MessageBoxW(0, $"MpID konnte nicht gestartet werden.\n\n{ex.Message}\nHRESULT: 0x{ex.HResult:X8}\n\nDiagnose: {logPath}", "MpID – Startfehler", 0x10);
         }
     }
 }
