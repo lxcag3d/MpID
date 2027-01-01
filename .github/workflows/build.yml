@@ -43,6 +43,34 @@ jobs:
             if (Test-Path $manualOutput) { Get-Content $manualOutput }
           }
 
+      - name: Collect compiled XAML diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD "xaml-diagnostics"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $roots = @("MpID/obj/x64/Release", "MpID/obj/Release", "MpID/obj")
+          foreach ($root in $roots) {
+            if (Test-Path $root) {
+              Get-ChildItem $root -Recurse -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match "MainWindow\\.g\\.i\\.cs|MainWindow\\.xbf|input\\.json|output\\.json|.*Xaml.*\\.log" } |
+                ForEach-Object {
+                  $dest = Join-Path $out ($_.FullName.Substring((Resolve-Path $root).Path.Length).TrimStart("\\","/") -replace "[\\/:]", "_")
+                  Copy-Item $_.FullName $dest -Force
+                }
+            }
+          }
+          Get-ChildItem $out -File | Select-Object Name,Length | Format-Table -AutoSize
+
+      - name: Upload compiled XAML diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MpID-Xaml-Diagnostics
+          path: xaml-diagnostics/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Bundle LGPL FFmpeg
         shell: pwsh
         run: |
