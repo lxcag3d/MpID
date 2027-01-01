@@ -287,7 +287,9 @@ public sealed partial class MainWindow : Window
 
     private void UpdateTrimLabels()
     {
-        if (TrimStartSlider is null || TrimEndSlider is null || TrimStartText is null || TrimEndText is null) return;
+        if (TrimStartSlider is null || TrimEndSlider is null) return;
+        var startText = GetTextBlock("TrimStartText");
+        var endText = GetTextBlock("TrimEndText");
         var duration = (EditorTrackCombo?.SelectedItem as AudioEntry)?.Duration ?? TimeSpan.Zero;
         var start = TimeSpan.FromTicks((long)(duration.Ticks * TrimStartSlider.Value / 1000));
         var end = TimeSpan.FromTicks((long)(duration.Ticks * TrimEndSlider.Value / 1000));
