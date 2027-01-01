@@ -2,6 +2,7 @@
     x:Class="MpID.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
     Title="MpID Studio">
     <Grid x:Name="RootLayout">
         <NavigationView x:Name="RootNav"
@@ -122,7 +123,7 @@
                         <StackPanel Spacing="4"><TextBlock x:Name="EditorTitle" Text="Audio editor" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="EditorDescription" Text="Edit tags and inspect the audio waveform." Opacity="0.65"/></StackPanel>
                         <Grid Grid.Row="1" ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <ComboBox x:Name="EditorTrackCombo" Header="Selected track" PlaceholderText="Choose a track" HorizontalAlignment="Stretch" DisplayMemberPath="Name" SelectionChanged="EditorTrackCombo_SelectionChanged"/>
+                            <controls:ComboBox x:Name="EditorTrackCombo" Header="Selected track" PlaceholderText="Choose a track" HorizontalAlignment="Stretch" DisplayMemberPath="Name" SelectionChanged="EditorTrackCombo_SelectionChanged"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="8">
                                 <Button Click="Play_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Play"/><TextBlock x:Name="PlayLabel" Text="Play"/></StackPanel></Button.Content></Button>
                                 <Button Click="Stop_Click"><Button.Content><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Stop"/><TextBlock x:Name="StopLabel" Text="Stop"/></StackPanel></Button.Content></Button>
@@ -175,8 +176,8 @@
                         <StackPanel Spacing="4"><TextBlock x:Name="ConvertTitle" Text="Audio converter" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="ConvertDescription" Text="Convert between popular audio formats with FFmpeg." Opacity="0.65"/></StackPanel>
                         <Border Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                             <Grid ColumnSpacing="18" RowSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                <ComboBox x:Name="FormatCombo" Header="Output format" SelectedIndex="0" HorizontalAlignment="Stretch"><ComboBoxItem Content="MP3 — compressed" Tag="mp3"/><ComboBoxItem Content="WAV — PCM lossless" Tag="wav"/><ComboBoxItem Content="FLAC — lossless" Tag="flac"/><ComboBoxItem Content="AAC — compressed" Tag="aac"/><ComboBoxItem Content="M4A — AAC container" Tag="m4a"/><ComboBoxItem Content="OGG — Vorbis" Tag="ogg"/><ComboBoxItem Content="OPUS — efficient" Tag="opus"/><ComboBoxItem Content="WMA" Tag="wma"/></ComboBox>
-                                <ComboBox x:Name="QualityCombo" Grid.Column="1" Header="Encoding quality" SelectedIndex="1" HorizontalAlignment="Stretch"><ComboBoxItem Content="Small file"/><ComboBoxItem Content="High quality"/><ComboBoxItem Content="Lossless (when supported)"/></ComboBox>
+                                <controls:ComboBox x:Name="FormatCombo" Header="Output format" SelectedIndex="0" HorizontalAlignment="Stretch"><controls:ComboBoxItem Content="MP3 — compressed" Tag="mp3"/><controls:ComboBoxItem Content="WAV — PCM lossless" Tag="wav"/><controls:ComboBoxItem Content="FLAC — lossless" Tag="flac"/><controls:ComboBoxItem Content="AAC — compressed" Tag="aac"/><controls:ComboBoxItem Content="M4A — AAC container" Tag="m4a"/><controls:ComboBoxItem Content="OGG — Vorbis" Tag="ogg"/><controls:ComboBoxItem Content="OPUS — efficient" Tag="opus"/><controls:ComboBoxItem Content="WMA" Tag="wma"/></controls:ComboBox>
+                                <controls:ComboBox x:Name="QualityCombo" Grid.Column="1" Header="Encoding quality" SelectedIndex="1" HorizontalAlignment="Stretch"><controls:ComboBoxItem Content="Small file"/><controls:ComboBoxItem Content="High quality"/><controls:ComboBoxItem Content="Lossless (when supported)"/></controls:ComboBox>
                                 <TextBlock x:Name="QualityNote" Grid.Row="1" Grid.ColumnSpan="2" Text="Lossless output preserves the decoded source; lossy source audio cannot be restored." TextWrapping="Wrap" Opacity="0.68" FontSize="12"/>
                             </Grid>
                         </Border>
@@ -199,8 +200,8 @@
                             <StackPanel Spacing="4"><TextBlock x:Name="SettingsTitle" Text="Settings" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="SettingsDescription" Text="Personalize MpID Studio." Opacity="0.65"/></StackPanel>
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
                                 <StackPanel Spacing="14"><TextBlock x:Name="AppearanceTitle" Text="Appearance and language" FontSize="18" FontWeight="SemiBold"/>
-                                    <ComboBox x:Name="LanguageCombo" Header="App language" SelectedIndex="0" SelectionChanged="LanguageCombo_SelectionChanged" HorizontalAlignment="Stretch"><ComboBoxItem Content="Use Windows language" Tag="auto"/><ComboBoxItem Content="English" Tag="en"/><ComboBoxItem Content="Deutsch" Tag="de"/></ComboBox>
-                                    <ComboBox x:Name="ThemeCombo" Header="App theme" SelectedIndex="0" SelectionChanged="ThemeCombo_SelectionChanged" HorizontalAlignment="Stretch"><ComboBoxItem Content="Use Windows theme" Tag="default"/><ComboBoxItem Content="Light" Tag="light"/><ComboBoxItem Content="Dark" Tag="dark"/></ComboBox>
+                                    <controls:ComboBox x:Name="LanguageCombo" Header="App language" SelectedIndex="0" SelectionChanged="LanguageCombo_SelectionChanged" HorizontalAlignment="Stretch"><controls:ComboBoxItem Content="Use Windows language" Tag="auto"/><controls:ComboBoxItem Content="English" Tag="en"/><controls:ComboBoxItem Content="Deutsch" Tag="de"/></controls:ComboBox>
+                                    <controls:ComboBox x:Name="ThemeCombo" Header="App theme" SelectedIndex="0" SelectionChanged="ThemeCombo_SelectionChanged" HorizontalAlignment="Stretch"><controls:ComboBoxItem Content="Use Windows theme" Tag="default"/><controls:ComboBoxItem Content="Light" Tag="light"/><controls:ComboBoxItem Content="Dark" Tag="dark"/></controls:ComboBox>
                                 </StackPanel>
                             </Border>
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="18">
