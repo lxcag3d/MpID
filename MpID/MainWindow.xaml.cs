@@ -583,7 +583,7 @@ public sealed partial class MainWindow : Window
     private void DrawTimelineOverlays()
     {
         if (WaveformCanvas is null || WaveformCanvas.ActualWidth <= 0) return;
-        foreach (var item in WaveformCanvas.Children.OfType<FrameworkElement>().Where(x => x.Tag is string tag && (tag == "SelectionOverlay" || tag == "PlayheadLine")).ToList())
+        foreach (var item in WaveformCanvas.Children.OfType<FrameworkElement>().Where(x => x.Tag is string tag && (tag == "SelectionOverlay" || tag == "PlayheadLine" || tag == "PlayheadMarker" || tag == "SelectionStartHandle" || tag == "SelectionEndHandle")).ToList())
             WaveformCanvas.Children.Remove(item);
         var width = WaveformCanvas.ActualWidth;
         var height = WaveformCanvas.ActualHeight;
@@ -601,6 +601,19 @@ public sealed partial class MainWindow : Window
         {
             var playhead = new Rectangle { Tag = "PlayheadLine", Width = 2, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 245, 112, 88)), IsHitTestVisible = false };
             Canvas.SetLeft(playhead, playheadX); Canvas.SetTop(playhead, 0); WaveformCanvas.Children.Add(playhead);
+            var marker = new Polygon
+            {
+                Tag = "PlayheadMarker",
+                Points = new PointCollection
+                {
+                    new Windows.Foundation.Point(playheadX - 6, 0),
+                    new Windows.Foundation.Point(playheadX + 6, 0),
+                    new Windows.Foundation.Point(playheadX, 10)
+                },
+                Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 245, 112, 88)),
+                IsHitTestVisible = false
+            };
+            WaveformCanvas.Children.Add(marker);
         }
     }
 
@@ -613,7 +626,7 @@ public sealed partial class MainWindow : Window
         if (controlDown && e.Key == Windows.System.VirtualKey.S)
         {
             e.Handled = true;
-            SaveTags_Click(this, new RoutedEventArgs());
+            SaveProject_Click(this, new RoutedEventArgs());
             return;
         }
         if (shiftDown && (e.Key == Windows.System.VirtualKey.Left || e.Key == Windows.System.VirtualKey.Right))
