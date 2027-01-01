@@ -526,20 +526,20 @@ public sealed partial class MainWindow : Window
         LibraryDescription.Text = de ? "Deine importierten Audiodateien." : "Your imported audio files.";
         EditorTitle.Text = de ? "Audio-Editor" : "Audio editor";
         EditorDescription.Text = de ? "Tags bearbeiten und die Audio-Wellenform ansehen." : "Edit tags and inspect the audio waveform.";
-        PlayLabel.Text = de ? "Wiedergabe" : "Play";
-        StopLabel.Text = de ? "Stopp" : "Stop";
+        PlayLabel.Label = de ? "Wiedergabe" : "Play";
+        StopLabel.Label = de ? "Stopp" : "Stop";
         WaveformTitle.Text = de ? "Wellenform-Vorschau" : "Waveform preview";
-        CoverButtonLabel.Content = de ? "Cover auswählen" : "Choose cover";
-        ParseLabel.Content = de ? "Dateiname auswerten" : "Parse filename";
-        SaveTagsLabel.Content = de ? "Tags speichern" : "Save tags";
+        CoverButtonLabel.Label = de ? "Cover auswählen" : "Choose cover";
+        ParseLabel.Label = de ? "Dateiname auswerten" : "Parse filename";
+        SaveTagsLabel.Label = de ? "Tags speichern" : "Save tags";
         ConvertTitle.Text = de ? "Audiokonverter" : "Audio converter";
         ConvertDescription.Text = de ? "Zwischen gängigen Audioformaten mit FFmpeg konvertieren." : "Convert between popular audio formats with FFmpeg.";
         TrimTitle.Text = de ? "Ausschnitt schneiden" : "Trim selection";
-        TrimExportLabel.Content = de ? "Ausschnitt exportieren" : "Export selection";
+        TrimExportLabel.Label = de ? "Ausschnitt exportieren" : "Export selection";
         QualityNote.Text = de ? "Verlustfreie Ausgabe erhält das dekodierte Quellaudio. Aus verlustbehafteten Quellen lässt sich verlorene Qualität nicht zurückholen." : "Lossless output preserves the decoded source; lossy source audio cannot be restored.";
-        ConvertAddLabel.Content = de ? "Dateien hinzufügen" : "Add files";
-        FfmpegBrowseLabel.Content = de ? "FFmpeg suchen" : "Locate FFmpeg";
-        ConvertButtonLabel.Content = de ? "Auswahl konvertieren" : "Convert selected";
+        ConvertAddLabel.Label = de ? "Dateien hinzufügen" : "Add files";
+        FfmpegBrowseLabel.Label = de ? "FFmpeg suchen" : "Locate FFmpeg";
+        ConvertButtonLabel.Label = de ? "Auswahl konvertieren" : "Convert selected";
         ProjectsTitle.Text = de ? "Projekte" : "Projects";
         ProjectsDescription.Text = de ? "Dateilisten und Bearbeitungssitzungen als MpID-Projekte speichern." : "Save track lists and editing sessions as MpID projects.";
         SettingsTitle.Text = de ? "Einstellungen" : "Settings";
@@ -549,7 +549,7 @@ public sealed partial class MainWindow : Window
         FfmpegPathLabel.Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
         if (FormatCombo.Items.Count >= 8) { ((ComboBoxItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ComboBoxItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ComboBoxItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ComboBoxItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ComboBoxItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ComboBoxItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ComboBoxItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
         if (QualityCombo.Items.Count >= 3) { ((ComboBoxItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ComboBoxItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ComboBoxItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
-        SaveSettingsLabel.Content = de ? "Einstellungen speichern" : "Save settings";
+        SaveSettingsLabel.Label = de ? "Einstellungen speichern" : "Save settings";
         _changingLanguage = false;
     }
 

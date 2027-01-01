@@ -29,9 +29,9 @@
                             <TextBlock x:Name="HomeTitle" Text="Your audio workspace" FontSize="30" FontWeight="SemiBold"/>
                             <TextBlock x:Name="HomeDescription" Text="Manage metadata, edit audio and convert formats in one place."/>
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Button Content="Add audio files" Click="AddFiles_Click"/>
-                                <Button Content="New project" Click="NewProject_Click"/>
-                                <Button Content="Convert audio" Click="GoConvert_Click"/>
+                                <AppBarButton Icon="Add" Label="Add audio files" Click="AddFiles_Click"/>
+                                <AppBarButton Icon="NewFolder" Label="New project" Click="NewProject_Click"/>
+                                <AppBarButton Icon="Refresh" Label="Convert audio" Click="GoConvert_Click"/>
                             </StackPanel>
                             <TextBlock x:Name="RecentTitle" Text="Recently added" FontSize="20"/>
                             <ListView x:Name="RecentList" DisplayMemberPath="Name" SelectionChanged="RecentList_SelectionChanged" Height="220"/>
@@ -51,10 +51,10 @@
                             <TextBlock x:Name="LibraryTitle" Text="Library" FontSize="28"/>
                             <TextBlock x:Name="LibraryDescription" Text="Your imported audio files."/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="Add files" Click="AddFiles_Click"/>
-                                <Button Content="Edit selected" Click="GoEditor_Click"/>
-                                <Button Content="Remove" Click="RemoveSelected_Click"/>
-                                <Button Content="Save project" Click="SaveProject_Click"/>
+                                <AppBarButton Icon="Add" Label="Add files" Click="AddFiles_Click"/>
+                                <AppBarButton Icon="Edit" Label="Edit selected" Click="GoEditor_Click"/>
+                                <AppBarButton Icon="Delete" Label="Remove" Click="RemoveSelected_Click"/>
+                                <AppBarButton Icon="Save" Label="Save project" Click="SaveProject_Click"/>
                             </StackPanel>
                             <ListView x:Name="LibraryList" DisplayMemberPath="Name" SelectionMode="Multiple" SelectionChanged="LibraryList_SelectionChanged"/>
                         </StackPanel>
@@ -67,8 +67,8 @@
                                 <TextBlock x:Name="EditorDescription" Text="Edit tags and inspect the waveform."/>
                                 <ComboBox x:Name="EditorTrackCombo" Header="Selected track" DisplayMemberPath="Name" SelectionChanged="EditorTrackCombo_SelectionChanged"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Content="Play" Click="Play_Click"/>
-                                    <Button Content="Stop" Click="Stop_Click"/>
+                                    <AppBarButton x:Name="PlayLabel" Icon="Play" Label="Play" Click="Play_Click"/>
+                                    <AppBarButton x:Name="StopLabel" Icon="Stop" Label="Stop" Click="Stop_Click"/>
                                 </StackPanel>
                                 <TextBlock x:Name="WaveformTitle" Text="Waveform preview"/>
                                 <Canvas x:Name="WaveformCanvas" Height="100" SizeChanged="WaveformCanvas_SizeChanged"/>
@@ -77,9 +77,9 @@
                                 <Slider x:Name="TrimStartSlider" Minimum="0" Maximum="1000" Value="0" ValueChanged="TrimSlider_ValueChanged"/>
                                 <TextBlock x:Name="TrimEndText" Text="End: full track"/>
                                 <Slider x:Name="TrimEndSlider" Minimum="0" Maximum="1000" Value="1000" ValueChanged="TrimSlider_ValueChanged"/>
-                                <Button x:Name="TrimExportLabel" Content="Export selection" Click="ExportTrim_Click"/>
+                                <AppBarButton x:Name="TrimExportLabel" Icon="Save" Label="Export selection" Click="ExportTrim_Click"/>
                                 <Image x:Name="CoverPreview" Width="140" Height="140"/>
-                                <Button x:Name="CoverButtonLabel" Content="Choose cover" Click="ChooseCover_Click"/>
+                                <AppBarButton x:Name="CoverButtonLabel" Icon="Pictures" Label="Choose cover" Click="ChooseCover_Click"/>
                                 <CheckBox x:Name="OptimizeCheck" Content="Crop to 500 × 500" IsChecked="True"/>
                                 <TextBox x:Name="TitleBox" Header="Title"/>
                                 <TextBox x:Name="ArtistBox" Header="Artist"/>
@@ -90,12 +90,10 @@
                                 <NumberBox x:Name="TrackNumberBox" Header="Track number" Minimum="0" Maximum="999"/>
                                 <NumberBox x:Name="DiscNumberBox" Header="Disc number" Minimum="0" Maximum="99"/>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button x:Name="ParseLabel" Content="Parse filename" Click="ParseFilename_Click"/>
-                                    <Button x:Name="SaveTagsLabel" Content="Save tags" Click="SaveTags_Click"/>
+                                    <AppBarButton x:Name="ParseLabel" Icon="Rename" Label="Parse filename" Click="ParseFilename_Click"/>
+                                    <AppBarButton x:Name="SaveTagsLabel" Icon="Save" Label="Save tags" Click="SaveTags_Click"/>
                                 </StackPanel>
                                 <TextBlock x:Name="EditorStatusText" Text="Select a track to begin."/>
-                                <TextBlock x:Name="PlayLabel" Text="Play"/>
-                                <TextBlock x:Name="StopLabel" Text="Stop"/>
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -121,14 +119,14 @@
                             </ComboBox>
                             <TextBlock x:Name="QualityNote" Text="Lossless output preserves decoded source audio." TextWrapping="Wrap"/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button x:Name="ConvertAddLabel" Content="Add files" Click="AddFiles_Click"/>
-                                <Button x:Name="FfmpegBrowseLabel" Content="Locate FFmpeg" Click="BrowseFfmpeg_Click"/>
+                                <AppBarButton x:Name="ConvertAddLabel" Icon="Add" Label="Add files" Click="AddFiles_Click"/>
+                                <AppBarButton x:Name="FfmpegBrowseLabel" Icon="FolderOpen" Label="Locate FFmpeg" Click="BrowseFfmpeg_Click"/>
                                 <TextBlock x:Name="FfmpegStatusText" Text="FFmpeg status"/>
                             </StackPanel>
                             <ListView x:Name="ConvertList" DisplayMemberPath="Name" SelectionMode="Multiple"/>
                             <ProgressBar x:Name="ConvertProgress" Minimum="0" Maximum="100"/>
                             <TextBlock x:Name="ConvertStatusText" Text="Ready"/>
-                            <Button x:Name="ConvertButtonLabel" Content="Convert selected" Click="Convert_Click"/>
+                            <AppBarButton x:Name="ConvertButtonLabel" Icon="Save" Label="Convert selected" Click="Convert_Click"/>
                         </StackPanel>
                     </Grid>
 
@@ -138,7 +136,7 @@
                             <TextBlock x:Name="ProjectsDescription" Text="Save editing sessions as MpID projects."/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button Content="New project" Click="NewProject_Click"/>
-                                <Button Content="Open project" Click="OpenProject_Click"/>
+                                <AppBarButton Icon="OpenFile" Label="Open project" Click="OpenProject_Click"/>
                                 <Button Content="Save project" Click="SaveProject_Click"/>
                             </StackPanel>
                             <ListView x:Name="ProjectList" SelectionChanged="ProjectList_SelectionChanged"/>
@@ -163,7 +161,7 @@
                             <TextBlock x:Name="AudioToolsTitle" Text="Audio tools"/>
                             <TextBlock x:Name="FfmpegPathLabel" Text="FFmpeg executable path"/>
                             <TextBox x:Name="FfmpegPathBox" PlaceholderText="ffmpeg.exe or full path"/>
-                            <Button x:Name="SaveSettingsLabel" Content="Save settings" Click="SaveSettings_Click"/>
+                            <AppBarButton x:Name="SaveSettingsLabel" Icon="Save" Label="Save settings" Click="SaveSettings_Click"/>
                             <TextBlock x:Name="AboutText" Text="MpID Studio · Local-first audio workspace"/>
                         </StackPanel>
                     </ScrollViewer>
