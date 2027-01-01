@@ -264,7 +264,7 @@ public sealed partial class MainWindow : Window
             if (peaks.Count == 0) return;
             var width = Math.Max(1, WaveformCanvas.ActualWidth);
             var step = Math.Max(1, (int)Math.Ceiling(peaks.Count / Math.Max(1, width / 3)));
-            var brush = new SolidColorBrush(Microsoft.UI.Colors.SteelBlue);
+            var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 90, 130, 165));
             for (var i = 0; i < peaks.Count; i += step)
             {
                 var peak = peaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
@@ -505,6 +505,10 @@ public sealed partial class MainWindow : Window
         var de = ActiveLanguage() == "de";
         _changingLanguage = true;
         BrandSubtitle.Text = de ? "Audio-Arbeitsbereich" : "Audio workspace";
+        var navItems = RootNav.MenuItems.OfType<NavigationViewItem>().ToList();
+        if (navItems.Count >= 5) { navItems[0].Content = de ? "Start" : "Home"; navItems[1].Content = de ? "Mediathek" : "Library"; navItems[2].Content = de ? "Audio-Editor" : "Audio editor"; navItems[3].Content = de ? "Konverter" : "Converter"; navItems[4].Content = de ? "Projekte" : "Projects"; }
+        var settingsItem = RootNav.FooterMenuItems.OfType<NavigationViewItem>().FirstOrDefault();
+        if (settingsItem is not null) settingsItem.Content = de ? "Einstellungen" : "Settings";
         HomeTitle.Text = de ? "Dein Audio-Arbeitsbereich" : "Your audio workspace";
         HomeDescription.Text = de ? "Metadaten verwalten, Audio bearbeiten und Formate konvertieren." : "Manage metadata, edit audio and convert formats in one place.";
         QuickAddTitle.Text = de ? "Audiodateien hinzufügen" : "Add audio files";
@@ -539,6 +543,8 @@ public sealed partial class MainWindow : Window
         AppearanceTitle.Text = de ? "Darstellung und Sprache" : "Appearance and language";
         AudioToolsTitle.Text = de ? "Audio-Werkzeuge" : "Audio tools";
         FfmpegPathLabel.Text = de ? "Pfad zur FFmpeg-Anwendung" : "FFmpeg executable path";
+        if (FormatCombo.Items.Count >= 8) { ((ComboBoxItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ComboBoxItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ComboBoxItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ComboBoxItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ComboBoxItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ComboBoxItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ComboBoxItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
+        if (QualityCombo.Items.Count >= 3) { ((ComboBoxItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ComboBoxItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ComboBoxItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
         SaveSettingsLabel.Text = de ? "Einstellungen speichern" : "Save settings";
         _changingLanguage = false;
     }
