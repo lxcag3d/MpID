@@ -46,11 +46,11 @@ public sealed partial class MainWindow : Window
         _settingsFile = Path.Combine(_dataDirectory, "settings.json");
         Directory.CreateDirectory(_dataDirectory);
         LoadSettings();
-        LibraryList.ItemsSource = _files;
-        RecentList.ItemsSource = _files;
-        EditorTrackCombo.ItemsSource = _files;
-        ConvertList.ItemsSource = _files;
-        ProjectList.ItemsSource = _projects;
+        GetListView("LibraryList").ItemsSource = _files;
+        GetListView("RecentList").ItemsSource = _files;
+        GetListView("EditorTrackCombo").ItemsSource = _files;
+        GetListView("ConvertList").ItemsSource = _files;
+        GetListView("ProjectList").ItemsSource = _projects;
         ApplyLanguage();
         ApplyTheme();
         RefreshOverview();
@@ -136,21 +136,21 @@ public sealed partial class MainWindow : Window
 
     private void LibraryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (LibraryList.SelectedItems.Count == 1)
+        if (GetListView("LibraryList").SelectedItems.Count == 1)
         {
-            EditorTrackCombo.SelectedItem = LibraryList.SelectedItem;
+            GetListView("EditorTrackCombo").SelectedItem = GetListView("LibraryList").SelectedItem;
             Navigate("editor");
         }
     }
 
     private void RecentList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (RecentList.SelectedItem is AudioEntry entry) { EditorTrackCombo.SelectedItem = entry; Navigate("editor"); }
+        if (GetListView("RecentList").SelectedItem is AudioEntry entry) { GetListView("EditorTrackCombo").SelectedItem = entry; Navigate("editor"); }
     }
 
     private void EditorTrackCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (EditorTrackCombo.SelectedItem is not AudioEntry item) return;
+        if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) return;
         TitleBox.Text = item.Title;
         ArtistBox.Text = item.Artist;
         AlbumBox.Text = item.Album;
@@ -193,7 +193,7 @@ public sealed partial class MainWindow : Window
 
     private async void SaveTags_Click(object sender, RoutedEventArgs e)
     {
-        var selected = EditorTrackCombo.SelectedItem as AudioEntry;
+        var selected = GetListView("EditorTrackCombo").SelectedItem as AudioEntry;
         if (selected is null) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         try
         {
@@ -242,7 +242,7 @@ public sealed partial class MainWindow : Window
 
     private void ParseFilename_Click(object sender, RoutedEventArgs e)
     {
-        if (EditorTrackCombo.SelectedItem is not AudioEntry item) return;
+        if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) return;
         var parsed = ParseName(Path.GetFileNameWithoutExtension(item.Path));
         if (!string.IsNullOrWhiteSpace(parsed.Artist)) ArtistBox.Text = parsed.Artist;
         TitleBox.Text = parsed.Title;
@@ -290,7 +290,7 @@ public sealed partial class MainWindow : Window
         if (TrimStartSlider is null || TrimEndSlider is null) return;
         var startText = GetTextBlock("TrimStartText");
         var endText = GetTextBlock("TrimEndText");
-        var duration = (EditorTrackCombo?.SelectedItem as AudioEntry)?.Duration ?? TimeSpan.Zero;
+        var duration = (GetListView("EditorTrackCombo")?.SelectedItem as AudioEntry)?.Duration ?? TimeSpan.Zero;
         var start = TimeSpan.FromTicks((long)(duration.Ticks * TrimStartSlider.Value / 1000));
         var end = TimeSpan.FromTicks((long)(duration.Ticks * TrimEndSlider.Value / 1000));
         startText.Text = $"Start: {start:mm\\:ss}";
@@ -299,7 +299,7 @@ public sealed partial class MainWindow : Window
 
     private async void ExportTrim_Click(object sender, RoutedEventArgs e)
     {
-        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
+        if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         var ffmpeg = ResolveFfmpeg();
         if (ffmpeg is null) { GetTextBlock("EditorStatusText").Text = "FFmpeg is required for audio trimming. Configure it in Settings."; return; }
         var duration = item.Duration.TotalSeconds;
@@ -323,12 +323,12 @@ public sealed partial class MainWindow : Window
 
     private void WaveformCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (EditorTrackCombo.SelectedItem is AudioEntry item) DrawWaveform(item.Path);
+        if (GetListView("EditorTrackCombo").SelectedItem is AudioEntry item) DrawWaveform(item.Path);
     }
 
     private void Play_Click(object sender, RoutedEventArgs e)
     {
-        if (EditorTrackCombo.SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
+        if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         try
         {
             StopPlayback();
@@ -359,7 +359,7 @@ public sealed partial class MainWindow : Window
     private void GoConvert_Click(object sender, RoutedEventArgs e) => Navigate("convert");
     private void RemoveSelected_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var item in LibraryList.SelectedItems.Cast<AudioEntry>().ToList()) _files.Remove(item);
+        foreach (var item in GetListView("LibraryList").SelectedItems.Cast<AudioEntry>().ToList()) _files.Remove(item);
         RefreshOverview();
     }
 
@@ -406,7 +406,7 @@ public sealed partial class MainWindow : Window
 
     private async void ProjectList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ProjectList.SelectedItem is not string path || !File.Exists(path)) return;
+        if (GetListView("ProjectList").SelectedItem is not string path || !File.Exists(path)) return;
         try
         {
             var project = JsonSerializer.Deserialize<ProjectDocument>(await File.ReadAllTextAsync(path));
@@ -419,13 +419,13 @@ public sealed partial class MainWindow : Window
 
     private async void Convert_Click(object sender, RoutedEventArgs e)
     {
-        var selected = ConvertList.SelectedItems.Cast<AudioEntry>().ToList();
+        var selected = GetListView("ConvertList").SelectedItems.Cast<AudioEntry>().ToList();
         if (selected.Count == 0) selected = _files.ToList();
         if (selected.Count == 0) { GetTextBlock("ConvertStatusText").Text = "Add or select audio files first."; return; }
         var ffmpeg = ResolveFfmpeg();
         if (ffmpeg is null) { GetTextBlock("ConvertStatusText").Text = "FFmpeg not found. Set its path in Settings."; return; }
-        var tag = (FormatCombo.SelectedItem as ListViewItem)?.Tag?.ToString() ?? "mp3";
-        var quality = QualityCombo.SelectedIndex;
+        var tag = (GetListView("FormatCombo").SelectedItem as ListViewItem)?.Tag?.ToString() ?? "mp3";
+        var quality = GetListView("QualityCombo").SelectedIndex;
         var outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "MpID Exports");
         Directory.CreateDirectory(outputDirectory);
         ConvertProgress.Value = 0;
@@ -482,19 +482,19 @@ public sealed partial class MainWindow : Window
         try { if (File.Exists(_settingsFile)) _settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsFile)) ?? new(); } catch { }
         FfmpegPathBox.Text = _settings.FfmpegPath ?? "";
         var lang = _settings.Language ?? "auto";
-        LanguageCombo.SelectedIndex = lang == "en" ? 1 : lang == "de" ? 2 : 0;
-        ThemeCombo.SelectedIndex = _settings.Theme == "light" ? 1 : _settings.Theme == "dark" ? 2 : 0;
+        GetListView("LanguageCombo").SelectedIndex = lang == "en" ? 1 : lang == "de" ? 2 : 0;
+        GetListView("ThemeCombo").SelectedIndex = _settings.Theme == "light" ? 1 : _settings.Theme == "dark" ? 2 : 0;
     }
     private void SaveSettings() { Directory.CreateDirectory(_dataDirectory); File.WriteAllText(_settingsFile, JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true })); }
     private void SaveSettings_Click(object sender, RoutedEventArgs e) { _settings.FfmpegPath = FfmpegPathBox.Text.Trim(); SaveSettings(); UpdateFfmpegStatus(); }
     private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_changingLanguage || LanguageCombo.SelectedItem is not ListViewItem item) return;
+        if (_changingLanguage || GetListView("LanguageCombo").SelectedItem is not ListViewItem item) return;
         _settings.Language = item.Tag?.ToString() ?? "auto"; SaveSettings(); ApplyLanguage();
     }
     private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_changingTheme || ThemeCombo.SelectedItem is not ListViewItem item) return;
+        if (_changingTheme || GetListView("ThemeCombo").SelectedItem is not ListViewItem item) return;
         _settings.Theme = item.Tag?.ToString() ?? "default"; SaveSettings(); ApplyTheme();
     }
     private string ActiveLanguage()
@@ -508,6 +508,26 @@ public sealed partial class MainWindow : Window
         var theme = _settings.Theme switch { "light" => ElementTheme.Light, "dark" => ElementTheme.Dark, _ => ElementTheme.Default };
         RootNav.RequestedTheme = theme;
     }
+    // Resolve ListView controls by Tag instead of generated XAML fields.
+    private ListView GetListView(string key)
+    {
+        if (FindTaggedListView(this.Content as DependencyObject, key) is { } result) return result;
+        throw new InvalidOperationException($"The list element '{key}' could not be found in the visual tree.");
+    }
+
+    private static ListView? FindTaggedListView(DependencyObject? root, string key)
+    {
+        if (root is null) return null;
+        if (root is ListView listView && root is FrameworkElement element && string.Equals(element.Tag as string, key, StringComparison.Ordinal)) return listView;
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var found = FindTaggedListView(VisualTreeHelper.GetChild(root, i), key);
+            if (found is not null) return found;
+        }
+        return null;
+    }
+
     // TextBlock references are resolved by Tag rather than generated x:Name fields.
     // This avoids WinUI compiled-XAML field casts that have caused startup failures on some runtimes.
     private TextBlock GetTextBlock(string key)
@@ -587,8 +607,8 @@ public sealed partial class MainWindow : Window
         GetTextBlock("LanguageHeader").Text = de ? "App-Sprache" : "App language";
         GetTextBlock("ThemeHeader").Text = de ? "App-Design" : "App theme";
         FfmpegPathBox.PlaceholderText = de ? "ffmpeg.exe oder vollständiger Pfad" : "ffmpeg.exe or full path";
-        if (FormatCombo.Items.Count >= 8) { ((ListViewItem)FormatCombo.Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ListViewItem)FormatCombo.Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ListViewItem)FormatCombo.Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ListViewItem)FormatCombo.Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ListViewItem)FormatCombo.Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ListViewItem)FormatCombo.Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ListViewItem)FormatCombo.Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
-        if (QualityCombo.Items.Count >= 3) { ((ListViewItem)QualityCombo.Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ListViewItem)QualityCombo.Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ListViewItem)QualityCombo.Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
+        if (GetListView("FormatCombo").Items.Count >= 8) { ((ListViewItem)GetListView("FormatCombo").Items[0]).Content = de ? "MP3 — komprimiert" : "MP3 — compressed"; ((ListViewItem)GetListView("FormatCombo").Items[1]).Content = de ? "WAV — verlustfrei" : "WAV — PCM lossless"; ((ListViewItem)GetListView("FormatCombo").Items[2]).Content = de ? "FLAC — verlustfrei" : "FLAC — lossless"; ((ListViewItem)GetListView("FormatCombo").Items[3]).Content = de ? "AAC — komprimiert" : "AAC — compressed"; ((ListViewItem)GetListView("FormatCombo").Items[4]).Content = de ? "M4A — AAC-Container" : "M4A — AAC container"; ((ListViewItem)GetListView("FormatCombo").Items[5]).Content = de ? "OGG — Vorbis" : "OGG — Vorbis"; ((ListViewItem)GetListView("FormatCombo").Items[6]).Content = de ? "OPUS — effizient" : "OPUS — efficient"; }
+        if (GetListView("QualityCombo").Items.Count >= 3) { ((ListViewItem)GetListView("QualityCombo").Items[0]).Content = de ? "Kleine Datei" : "Small file"; ((ListViewItem)GetListView("QualityCombo").Items[1]).Content = de ? "Hohe Qualität" : "High quality"; ((ListViewItem)GetListView("QualityCombo").Items[2]).Content = de ? "Verlustfrei (wenn unterstützt)" : "Lossless (when supported)"; }
         GetTextBlock("SaveSettingsLabel").Text = de ? "Einstellungen speichern" : "Save settings";
         _changingLanguage = false;
     }
