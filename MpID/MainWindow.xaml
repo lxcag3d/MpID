@@ -141,7 +141,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <StackPanel Spacing="6"><TextBlock Tag="EditorTrackHeader" Text="Selected track" FontWeight="SemiBold"/><ListView Tag="EditorTrackCombo" Height="56" SelectionMode="Single" DisplayMemberPath="Name" SelectionChanged="EditorTrackCombo_SelectionChanged"/></StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="6">
-                                <controls:Button Click="SelectAll_Click" ToolTipService.ToolTip="Select all (A)"><FontIcon Glyph="&#xE8B3;"/></controls:Button>
+                                <controls:Button Click="SelectAll_Click" ToolTipService.ToolTip="Select all (Ctrl+A)"><FontIcon Glyph="&#xE8B3;"/></controls:Button>
                                 <controls:Button Click="ZoomOut_Click" ToolTipService.ToolTip="Zoom out"><FontIcon Glyph="&#xE71F;"/></controls:Button>
                                 <TextBlock x:Name="ZoomLevelText" Text="100%" FontSize="11" MinWidth="42" TextAlignment="Center" Opacity="0.72" VerticalAlignment="Center"/>
                                 <controls:Button Click="ZoomIn_Click" ToolTipService.ToolTip="Zoom in"><FontIcon Glyph="&#xE8A3;"/></controls:Button>
