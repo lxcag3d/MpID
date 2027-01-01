@@ -155,7 +155,7 @@
                                     <Canvas x:Name="TimelineRulerCanvas" Height="28" SizeChanged="TimelineRulerCanvas_SizeChanged"/>
                                     <TextBlock x:Name="TimelineTimeText" Grid.Column="1" Text="00:00.000 – 00:00.000" FontFamily="Consolas" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 </Grid>
-                                <Border Grid.Row="1" Background="#FF171A1F" CornerRadius="6" ClipToBounds="True">
+                                <Border Grid.Row="1" Background="#FF171A1F" CornerRadius="6">
                                     <Canvas x:Name="WaveformCanvas" Height="220" SizeChanged="WaveformCanvas_SizeChanged"
                                             PointerPressed="WaveformCanvas_PointerPressed" PointerMoved="WaveformCanvas_PointerMoved"
                                             PointerReleased="WaveformCanvas_PointerReleased" />
