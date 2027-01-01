@@ -41,6 +41,12 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        TrimStartSlider.Minimum = 0;
+        TrimStartSlider.Maximum = 1000;
+        TrimStartSlider.Value = 0;
+        TrimEndSlider.Minimum = 0;
+        TrimEndSlider.Maximum = 1000;
+        TrimEndSlider.Value = 1000;
         var micaBackdrop = new SystemBackdropElement { SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt }, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, IsHitTestVisible = false };
         RootLayout.Children.Insert(0, micaBackdrop);
         _settingsFile = Path.Combine(_dataDirectory, "settings.json");
