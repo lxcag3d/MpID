@@ -506,7 +506,7 @@ public sealed partial class MainWindow : Window
         FfmpegPathBox.Text = file.Path; _settings.FfmpegPath = file.Path; SaveSettings(); UpdateFfmpegStatus();
     }
 
-    private void UpdateFfmpegStatus() => GetTextBlock("FfmpegStatusText").Text = ResolveFfmpeg() is null ? "FFmpeg not configured" : "FFmpeg ready";
+    private void UpdateFfmpegStatus() => SetTextBlock("FfmpegStatusText", ResolveFfmpeg() is null ? "FFmpeg not configured" : "FFmpeg ready");
     private void LoadSettings()
     {
         try { if (File.Exists(_settingsFile)) _settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_settingsFile)) ?? new(); } catch { }
