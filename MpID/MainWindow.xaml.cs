@@ -41,6 +41,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SettingsView.Loaded += SettingsView_Loaded;
         TrimStartSlider.Minimum = 0;
         TrimStartSlider.Maximum = 1000;
         TrimStartSlider.Value = 0;
@@ -77,7 +78,6 @@ public sealed partial class MainWindow : Window
         ConvertView.Visibility = tag == "convert" ? Visibility.Visible : Visibility.Collapsed;
         ProjectsView.Visibility = tag == "projects" ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
-        if (tag == "settings") ApplySavedSettingsSelections();
     }
 
     private void Navigate(string tag)
@@ -492,15 +492,30 @@ public sealed partial class MainWindow : Window
         // Selection is applied when the user opens Settings.
     }
 
+    private void SettingsView_Loaded(object sender, RoutedEventArgs e)
+    {
+        ApplySavedSettingsSelections();
+    }
+
     private void ApplySavedSettingsSelections()
     {
+        var languageCombo = FindTaggedListView(SettingsView, "LanguageCombo");
+        var themeCombo = FindTaggedListView(SettingsView, "ThemeCombo");
+        if (languageCombo is null || themeCombo is null) return;
+
         _changingLanguage = true;
         _changingTheme = true;
-        var lang = _settings.Language ?? "auto";
-        GetListView("LanguageCombo").SelectedIndex = lang == "en" ? 1 : lang == "de" ? 2 : 0;
-        GetListView("ThemeCombo").SelectedIndex = _settings.Theme == "light" ? 1 : _settings.Theme == "dark" ? 2 : 0;
-        _changingLanguage = false;
-        _changingTheme = false;
+        try
+        {
+            var lang = _settings.Language ?? "auto";
+            languageCombo.SelectedIndex = lang == "en" ? 1 : lang == "de" ? 2 : 0;
+            themeCombo.SelectedIndex = _settings.Theme == "light" ? 1 : _settings.Theme == "dark" ? 2 : 0;
+        }
+        finally
+        {
+            _changingLanguage = false;
+            _changingTheme = false;
+        }
     }
 
     private void SaveSettings() { Directory.CreateDirectory(_dataDirectory); File.WriteAllText(_settingsFile, JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true })); }
