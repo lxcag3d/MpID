@@ -74,16 +74,16 @@ public sealed partial class MainWindow : Window
         {
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             var titleBar = AppWindow.TitleBar;
-            titleBar.BackgroundColor = Windows.UI.Color.FromArgb(255, 32, 34, 38);
-            titleBar.ForegroundColor = Windows.UI.Colors.White;
-            titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(255, 32, 34, 38);
-            titleBar.ButtonForegroundColor = Windows.UI.Colors.White;
-            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 58, 61, 67);
+            titleBar.BackgroundColor = Windows.UI.Color.FromArgb(255, 41, 35, 38);
+            titleBar.ForegroundColor = Windows.UI.Color.FromArgb(255, 247, 244, 243);
+            titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(0, 41, 35, 38);
+            titleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 247, 244, 243);
+            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 75, 48, 48);
             titleBar.ButtonHoverForegroundColor = Windows.UI.Colors.White;
-            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 75, 78, 84);
+            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 100, 54, 48);
             titleBar.ButtonPressedForegroundColor = Windows.UI.Colors.White;
-            titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 38, 40, 44);
-            titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 170, 174, 181);
+            titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 34, 32, 35);
+            titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 184, 176, 176);
         }
         catch { }
         RootLayout.KeyDown += RootLayout_KeyDown;
@@ -263,7 +263,12 @@ public sealed partial class MainWindow : Window
                 audio.Tag.Year = (uint)Math.Clamp(YearBox.Value, 0, 9999);
                 audio.Tag.Track = (uint)Math.Clamp(TrackNumberBox.Value, 0, 999);
                 audio.Tag.Disc = (uint)Math.Clamp(DiscNumberBox.Value, 0, 99);
-                if (cover is not null) audio.Tag.Pictures = new IPicture[] { new Picture(new ByteVector(cover)) { Type = PictureType.FrontCover, MimeType = "image/jpeg", Description = "Front cover" } };
+                if (cover is not null)
+                {
+                    var mime = DetectImageMimeType(cover);
+                    if (mime is not null)
+                        audio.Tag.Pictures = new IPicture[] { new Picture(new ByteVector(cover)) { Type = PictureType.FrontCover, MimeType = mime, Description = "Front cover" } };
+                }
                 audio.Save();
             });
             selected.Title = TitleBox.Text.Trim(); selected.Artist = ArtistBox.Text.Trim(); selected.Album = AlbumBox.Text.Trim();
@@ -273,6 +278,16 @@ public sealed partial class MainWindow : Window
             RefreshOverview();
         }
         catch (Exception ex) { GetTextBlock("EditorStatusText").Text = "Save failed: " + ex.Message; }
+    }
+
+    private static string? DetectImageMimeType(byte[] bytes)
+    {
+        if (bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return "image/jpeg";
+        if (bytes.Length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) return "image/png";
+        if (bytes.Length >= 6 && System.Text.Encoding.ASCII.GetString(bytes, 0, 6).StartsWith("GIF", StringComparison.Ordinal)) return "image/gif";
+        if (bytes.Length >= 12 && System.Text.Encoding.ASCII.GetString(bytes, 0, 4) == "RIFF" && System.Text.Encoding.ASCII.GetString(bytes, 8, 4) == "WEBP") return "image/webp";
+        if (bytes.Length >= 2 && bytes[0] == 0x42 && bytes[1] == 0x4D) return "image/bmp";
+        return null;
     }
 
     private static string[] SplitPeople(string value) => value.Split(new[] { ';', ',' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
@@ -288,7 +303,9 @@ public sealed partial class MainWindow : Window
         var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, transform, ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
         using var output = new InMemoryRandomAccessStream();
         var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, output);
-        encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, 500, 500, decoder.DpiX, decoder.DpiY, pixels.DetachPixelData());
+        var dpiX = double.IsFinite(decoder.DpiX) && decoder.DpiX >= 1 && decoder.DpiX <= 1200 ? decoder.DpiX : 96;
+        var dpiY = double.IsFinite(decoder.DpiY) && decoder.DpiY >= 1 && decoder.DpiY <= 1200 ? decoder.DpiY : 96;
+        encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, 500, 500, dpiX, dpiY, pixels.DetachPixelData());
         await encoder.FlushAsync();
         var result = new byte[output.Size]; output.Seek(0); using var reader = new DataReader(output); await reader.LoadAsync((uint)output.Size); reader.ReadBytes(result); return result;
     }
@@ -311,7 +328,7 @@ public sealed partial class MainWindow : Window
             {
                 _waveformPeaks.Clear();
                 using var reader = new AudioFileReader(path);
-                var samples = new float[8192 * reader.WaveFormat.Channels];
+                var samples = new float[2048 * reader.WaveFormat.Channels];
                 while (true)
                 {
                     var read = reader.Read(samples, 0, samples.Length);
@@ -330,11 +347,20 @@ public sealed partial class MainWindow : Window
             var last = Math.Clamp((int)Math.Ceiling((_viewStart + visibleRange) * _waveformPeaks.Count), first + 1, _waveformPeaks.Count);
             var visibleCount = last - first;
             var step = Math.Max(1, (int)Math.Ceiling(visibleCount / Math.Max(1, width / 2.5)));
-            var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 105, 176, 204));
+            // Subtle editor grid and a centered waveform with equal positive/negative amplitude.
+            var gridBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(32, 180, 188, 198));
+            for (var line = 1; line < 4; line++)
+            {
+                var grid = new Rectangle { Width = 1, Height = height, Fill = gridBrush, IsHitTestVisible = false };
+                Canvas.SetLeft(grid, width * line / 4.0); Canvas.SetTop(grid, 0); WaveformCanvas.Children.Add(grid);
+            }
+            var center = new Rectangle { Width = width, Height = 1, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(72, 200, 205, 212)), IsHitTestVisible = false };
+            Canvas.SetLeft(center, 0); Canvas.SetTop(center, height / 2); WaveformCanvas.Children.Add(center);
+            var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 229, 112, 91));
             for (var i = first; i < last; i += step)
             {
                 var peak = _waveformPeaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
-                var barHeight = Math.Max(2, peak * height * 0.88);
+                var barHeight = Math.Max(2, peak * height * 0.84);
                 var sourcePosition = i / (double)_waveformPeaks.Count;
                 var x = (sourcePosition - _viewStart) * _zoom * width;
                 var rect = new Rectangle { Width = Math.Max(1.5, 2.0 * _zoom), Height = barHeight, Fill = brush, RadiusX = 1, RadiusY = 1, IsHitTestVisible = false };
@@ -375,7 +401,9 @@ public sealed partial class MainWindow : Window
             var x = ((seconds / duration) - _viewStart) * _zoom * width;
             var tick = new Rectangle { Width = 1, Height = 7, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(150, 145, 151, 160)), IsHitTestVisible = false };
             Canvas.SetLeft(tick, x); Canvas.SetTop(tick, 0); TimelineRulerCanvas.Children.Add(tick);
-            var label = new TextBlock { Text = TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss"), FontSize = 10, Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(190, 175, 181, 190)), IsHitTestVisible = false };
+            var labelTime = TimeSpan.FromSeconds(seconds);
+            var labelText = labelTime.TotalHours >= 1 ? labelTime.ToString(@"hh\:mm\:ss") : labelTime.ToString(@"mm\:ss");
+            var label = new TextBlock { Text = labelText, FontSize = 10, Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(210, 190, 185, 188)), IsHitTestVisible = false };
             Canvas.SetLeft(label, Math.Min(Math.Max(0, x + 4), Math.Max(0, width - 58))); Canvas.SetTop(label, 9); TimelineRulerCanvas.Children.Add(label);
         }
     }
@@ -386,6 +414,11 @@ public sealed partial class MainWindow : Window
     private void ClearSelection_Click(object sender, RoutedEventArgs e)
     {
         _selectionStart = _playheadPosition; _selectionEnd = _playheadPosition;
+        UpdateTimelineSelection();
+    }
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        _selectionStart = 0; _selectionEnd = 1;
         UpdateTimelineSelection();
     }
     private void SetZoom(double value)
@@ -505,6 +538,14 @@ public sealed partial class MainWindow : Window
         {
             e.Handled = true;
             ZoomFit_Click(this, new RoutedEventArgs());
+        }
+        else if (e.Key == Windows.System.VirtualKey.A)
+        {
+            SelectAll_Click(this, new RoutedEventArgs()); e.Handled = true;
+        }
+        else if (e.Key == Windows.System.VirtualKey.Escape)
+        {
+            ClearSelection_Click(this, new RoutedEventArgs()); e.Handled = true;
         }
         else if (e.Key == Windows.System.VirtualKey.Add || e.Key == Windows.System.VirtualKey.OemPlus)
         {
@@ -631,7 +672,6 @@ public sealed partial class MainWindow : Window
             _waveOut.Init(_audioReader);
             _waveOut.Play();
             _playbackTimer?.Start();
-            _playheadPosition = 0;
             GetTextBlock("EditorStatusText").Text = "Playing: " + item.Name;
         }
         catch (Exception ex) { StopPlayback(); GetTextBlock("EditorStatusText").Text = "Playback unavailable: " + ex.Message; }
