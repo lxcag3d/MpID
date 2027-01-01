@@ -42,6 +42,10 @@ public sealed partial class MainWindow : Window
     private double _selectionStart;
     private double _selectionEnd = 1;
     private double _playheadPosition;
+    private double _zoom = 1.0;
+    private double _viewStart;
+    private string? _waveformPath;
+    private readonly List<float> _waveformPeaks = new();
 
     public MainWindow()
     {
@@ -70,16 +74,16 @@ public sealed partial class MainWindow : Window
         {
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             var titleBar = AppWindow.TitleBar;
-            titleBar.BackgroundColor = Windows.UI.Color.FromArgb(255, 217, 87, 63);
+            titleBar.BackgroundColor = Windows.UI.Color.FromArgb(255, 32, 34, 38);
             titleBar.ForegroundColor = Windows.UI.Colors.White;
-            titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(255, 217, 87, 63);
+            titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(255, 32, 34, 38);
             titleBar.ButtonForegroundColor = Windows.UI.Colors.White;
-            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 190, 69, 49);
+            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 58, 61, 67);
             titleBar.ButtonHoverForegroundColor = Windows.UI.Colors.White;
-            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 160, 55, 39);
+            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 75, 78, 84);
             titleBar.ButtonPressedForegroundColor = Windows.UI.Colors.White;
-            titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 72, 76, 82);
-            titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 235, 235, 235);
+            titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 38, 40, 44);
+            titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 170, 174, 181);
         }
         catch { }
         RootLayout.KeyDown += RootLayout_KeyDown;
@@ -197,6 +201,7 @@ public sealed partial class MainWindow : Window
     private void EditorTrackCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) return;
+        _zoom = 1.0; _viewStart = 0; _playheadPosition = 0; _waveformPath = null; _waveformPeaks.Clear();
         TitleBox.Text = item.Title;
         ArtistBox.Text = item.Artist;
         AlbumBox.Text = item.Album;
@@ -300,37 +305,97 @@ public sealed partial class MainWindow : Window
         WaveformCanvas.Children.Clear();
         try
         {
-            using var reader = new AudioFileReader(path);
-            var channels = reader.WaveFormat.Channels;
-            var samples = new float[8192 * channels];
-            var peaks = new List<float>();
-            while (true)
+            if (!string.Equals(_waveformPath, path, StringComparison.OrdinalIgnoreCase) || _waveformPeaks.Count == 0)
             {
-                var read = reader.Read(samples, 0, samples.Length);
-                if (read == 0) break;
-                float peak = 0;
-                for (var i = 0; i < read; i++) peak = Math.Max(peak, Math.Abs(samples[i]));
-                peaks.Add(peak);
+                _waveformPeaks.Clear();
+                using var reader = new AudioFileReader(path);
+                var samples = new float[8192 * reader.WaveFormat.Channels];
+                while (true)
+                {
+                    var read = reader.Read(samples, 0, samples.Length);
+                    if (read == 0) break;
+                    float peak = 0;
+                    for (var i = 0; i < read; i++) peak = Math.Max(peak, Math.Abs(samples[i]));
+                    _waveformPeaks.Add(peak);
+                }
+                _waveformPath = path;
             }
-            if (peaks.Count == 0) return;
+            if (_waveformPeaks.Count == 0) return;
             var width = Math.Max(1, WaveformCanvas.ActualWidth);
-            var step = Math.Max(1, (int)Math.Ceiling(peaks.Count / Math.Max(1, width / 3)));
-            var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 93, 161, 190));
-            for (var i = 0; i < peaks.Count; i += step)
+            var height = Math.Max(1, WaveformCanvas.ActualHeight);
+            var visibleRange = 1.0 / _zoom;
+            var first = Math.Clamp((int)Math.Floor(_viewStart * _waveformPeaks.Count), 0, _waveformPeaks.Count - 1);
+            var last = Math.Clamp((int)Math.Ceiling((_viewStart + visibleRange) * _waveformPeaks.Count), first + 1, _waveformPeaks.Count);
+            var visibleCount = last - first;
+            var step = Math.Max(1, (int)Math.Ceiling(visibleCount / Math.Max(1, width / 2.5)));
+            var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 105, 176, 204));
+            for (var i = first; i < last; i += step)
             {
-                var peak = peaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
-                var height = Math.Max(2, peak * 88);
-                var rect = new Rectangle { Width = 2, Height = height, Fill = brush, RadiusX = 1, RadiusY = 1 };
-                Canvas.SetLeft(rect, (i / (double)peaks.Count) * width);
-                Canvas.SetTop(rect, (160 - height) / 2);
+                var peak = _waveformPeaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
+                var barHeight = Math.Max(2, peak * height * 0.88);
+                var sourcePosition = i / (double)_waveformPeaks.Count;
+                var x = (sourcePosition - _viewStart) * _zoom * width;
+                var rect = new Rectangle { Width = Math.Max(1.5, 2.0 * _zoom), Height = barHeight, Fill = brush, RadiusX = 1, RadiusY = 1, IsHitTestVisible = false };
+                Canvas.SetLeft(rect, x);
+                Canvas.SetTop(rect, (height - barHeight) / 2);
                 WaveformCanvas.Children.Add(rect);
             }
+            DrawTimelineRuler();
             DrawTimelineOverlays();
         }
         catch { GetTextBlock("EditorStatusText").Text = "Waveform preview is unavailable for this codec."; }
     }
 
-    private double TimelinePosition(double x) => Math.Clamp(x / Math.Max(1, WaveformCanvas.ActualWidth), 0, 1);
+    private double TimelinePosition(double x)
+    {
+        var visibleRange = 1.0 / _zoom;
+        return Math.Clamp(_viewStart + (x / Math.Max(1, WaveformCanvas.ActualWidth)) * visibleRange, 0, 1);
+    }
+
+    private void DrawTimelineRuler()
+    {
+        if (TimelineRulerCanvas is null || TimelineRulerCanvas.ActualWidth <= 0) return;
+        TimelineRulerCanvas.Children.Clear();
+        var track = GetListView("EditorTrackCombo").SelectedItem as AudioEntry;
+        if (track is null || track.Duration.TotalSeconds <= 0) return;
+        var width = TimelineRulerCanvas.ActualWidth;
+        var duration = track.Duration.TotalSeconds;
+        var visibleStart = _viewStart * duration;
+        var visibleEnd = Math.Min(duration, (_viewStart + 1.0 / _zoom) * duration);
+        var visibleSeconds = Math.Max(0.001, visibleEnd - visibleStart);
+        var rawStep = visibleSeconds / Math.Max(1, width / 92.0);
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(Math.Max(0.001, rawStep))));
+        var normalized = rawStep / magnitude;
+        var step = (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
+        var firstTick = Math.Ceiling(visibleStart / step) * step;
+        for (var seconds = firstTick; seconds <= visibleEnd; seconds += step)
+        {
+            var x = ((seconds / duration) - _viewStart) * _zoom * width;
+            var tick = new Rectangle { Width = 1, Height = 7, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(150, 145, 151, 160)), IsHitTestVisible = false };
+            Canvas.SetLeft(tick, x); Canvas.SetTop(tick, 0); TimelineRulerCanvas.Children.Add(tick);
+            var label = new TextBlock { Text = TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss"), FontSize = 10, Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(190, 175, 181, 190)), IsHitTestVisible = false };
+            Canvas.SetLeft(label, Math.Min(Math.Max(0, x + 4), Math.Max(0, width - 58))); Canvas.SetTop(label, 9); TimelineRulerCanvas.Children.Add(label);
+        }
+    }
+
+    private void ZoomIn_Click(object sender, RoutedEventArgs e) => SetZoom(Math.Min(32, _zoom * 1.5));
+    private void ZoomOut_Click(object sender, RoutedEventArgs e) => SetZoom(Math.Max(1, _zoom / 1.5));
+    private void ZoomFit_Click(object sender, RoutedEventArgs e) { _viewStart = 0; SetZoom(1); }
+    private void ClearSelection_Click(object sender, RoutedEventArgs e)
+    {
+        _selectionStart = _playheadPosition; _selectionEnd = _playheadPosition;
+        UpdateTimelineSelection();
+    }
+    private void SetZoom(double value)
+    {
+        var center = _viewStart + 0.5 / _zoom;
+        _zoom = Math.Clamp(value, 1, 32);
+        var range = 1.0 / _zoom;
+        _viewStart = Math.Clamp(center - range / 2, 0, 1 - range);
+        if (ZoomLevelText is not null) ZoomLevelText.Text = $"{_zoom * 100:0}%";
+        if (!string.IsNullOrEmpty(_waveformPath)) DrawWaveform(_waveformPath);
+    }
+    private void TimelineRulerCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => DrawTimelineRuler();
 
     private void WaveformCanvas_PointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
     {
@@ -338,6 +403,8 @@ public sealed partial class MainWindow : Window
         _isSelecting = true;
         _selectionStart = TimelinePosition(e.GetCurrentPoint(WaveformCanvas).Position.X);
         _selectionEnd = _selectionStart;
+        _playheadPosition = _selectionStart;
+        DrawTimelineOverlays();
         WaveformCanvas.CapturePointer(e.Pointer);
         UpdateTimelineSelection();
     }
@@ -355,6 +422,11 @@ public sealed partial class MainWindow : Window
         _selectionEnd = TimelinePosition(e.GetCurrentPoint(WaveformCanvas).Position.X);
         _isSelecting = false;
         WaveformCanvas.ReleasePointerCapture(e.Pointer);
+        if (Math.Abs(_selectionEnd - _selectionStart) < 0.002)
+        {
+            _selectionStart = _selectionEnd;
+            if (_audioReader is not null) _audioReader.Position = (long)(_playheadPosition * _audioReader.Length);
+        }
         UpdateTimelineSelection();
     }
 
@@ -379,12 +451,22 @@ public sealed partial class MainWindow : Window
         foreach (var item in WaveformCanvas.Children.OfType<FrameworkElement>().Where(x => x.Tag is string tag && (tag == "SelectionOverlay" || tag == "PlayheadLine")).ToList())
             WaveformCanvas.Children.Remove(item);
         var width = WaveformCanvas.ActualWidth;
-        var left = Math.Min(_selectionStart, _selectionEnd) * width;
-        var right = Math.Max(_selectionStart, _selectionEnd) * width;
-        var selection = new Rectangle { Tag = "SelectionOverlay", Width = Math.Max(1, right - left), Height = 160, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(55, 232, 112, 82)), IsHitTestVisible = false };
-        Canvas.SetLeft(selection, left); Canvas.SetTop(selection, 0); WaveformCanvas.Children.Add(selection);
-        var playhead = new Rectangle { Tag = "PlayheadLine", Width = 2, Height = 160, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 255, 255)), IsHitTestVisible = false };
-        Canvas.SetLeft(playhead, _playheadPosition * width); Canvas.SetTop(playhead, 0); WaveformCanvas.Children.Add(playhead);
+        var height = WaveformCanvas.ActualHeight;
+        var x1 = (Math.Min(_selectionStart, _selectionEnd) - _viewStart) * _zoom * width;
+        var x2 = (Math.Max(_selectionStart, _selectionEnd) - _viewStart) * _zoom * width;
+        var left = Math.Clamp(x1, 0, width);
+        var right = Math.Clamp(x2, 0, width);
+        if (right > left)
+        {
+            var selection = new Rectangle { Tag = "SelectionOverlay", Width = right - left, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(58, 225, 106, 82)), IsHitTestVisible = false };
+            Canvas.SetLeft(selection, left); Canvas.SetTop(selection, 0); WaveformCanvas.Children.Add(selection);
+        }
+        var playheadX = (_playheadPosition - _viewStart) * _zoom * width;
+        if (playheadX >= 0 && playheadX <= width)
+        {
+            var playhead = new Rectangle { Tag = "PlayheadLine", Width = 2, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 255, 255)), IsHitTestVisible = false };
+            Canvas.SetLeft(playhead, playheadX); Canvas.SetTop(playhead, 0); WaveformCanvas.Children.Add(playhead);
+        }
     }
 
     private void RootLayout_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
@@ -406,7 +488,20 @@ public sealed partial class MainWindow : Window
         {
             var delta = e.Key == Windows.System.VirtualKey.Left ? -0.001 : 0.001;
             _playheadPosition = Math.Clamp(_playheadPosition + delta, 0, 1);
+            if (_audioReader is not null) _audioReader.Position = (long)(_playheadPosition * _audioReader.Length);
             DrawTimelineOverlays();
+        }
+        else if (e.Key == Windows.System.VirtualKey.Home)
+        {
+            _playheadPosition = 0; if (_audioReader is not null) _audioReader.Position = 0; DrawTimelineOverlays();
+        }
+        else if (e.Key == Windows.System.VirtualKey.End)
+        {
+            _playheadPosition = 1; if (_audioReader is not null) _audioReader.Position = _audioReader.Length; DrawTimelineOverlays();
+        }
+        else if (e.Key == Windows.System.VirtualKey.F)
+        {
+            ZoomFit_Click(this, new RoutedEventArgs());
         }
     }
 
@@ -498,6 +593,12 @@ public sealed partial class MainWindow : Window
         if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) { GetTextBlock("EditorStatusText").Text = "Choose a track first."; return; }
         try
         {
+            if (_waveOut?.PlaybackState == PlaybackState.Playing)
+            {
+                _waveOut.Pause(); _playbackTimer?.Stop();
+                GetTextBlock("EditorStatusText").Text = "Paused: " + item.Name;
+                return;
+            }
             if (_waveOut?.PlaybackState == PlaybackState.Paused)
             {
                 _waveOut.Play();
@@ -507,6 +608,7 @@ public sealed partial class MainWindow : Window
             }
             StopPlayback();
             _audioReader = new AudioFileReader(item.Path);
+            _audioReader.Position = (long)(_playheadPosition * _audioReader.Length);
             _waveOut = new WaveOutEvent();
             _waveOut.Init(_audioReader);
             _waveOut.Play();
