@@ -608,6 +608,28 @@ public sealed partial class MainWindow : Window
     {
         var focused = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootLayout.XamlRoot);
         if (focused is Microsoft.UI.Xaml.Controls.TextBox || focused is NumberBox || focused is PasswordBox) return;
+        var controlDown = (GetKeyState(0x11) & 0x8000) != 0;
+        var shiftDown = (GetKeyState(0x10) & 0x8000) != 0;
+        if (controlDown && e.Key == Windows.System.VirtualKey.S)
+        {
+            e.Handled = true;
+            SaveTags_Click(this, new RoutedEventArgs());
+            return;
+        }
+        if (shiftDown && (e.Key == Windows.System.VirtualKey.Left || e.Key == Windows.System.VirtualKey.Right))
+        {
+            e.Handled = true;
+            if (GetListView("EditorTrackCombo").SelectedItem is AudioEntry track)
+            {
+                if (Math.Abs(_selectionEnd - _selectionStart) < 0.000001) _selectionStart = _playheadPosition;
+                var step = 0.1 / Math.Max(0.1, track.Duration.TotalSeconds);
+                _playheadPosition = Math.Clamp(_playheadPosition + (e.Key == Windows.System.VirtualKey.Left ? -step : step), 0, 1);
+                _selectionEnd = _playheadPosition;
+                if (_audioReader is not null) _audioReader.Position = (long)(_playheadPosition * _audioReader.Length);
+                UpdateTimelineSelection();
+            }
+            return;
+        }
         if (e.Key == Windows.System.VirtualKey.Space)
         {
             e.Handled = true;
@@ -621,8 +643,9 @@ public sealed partial class MainWindow : Window
         }
         else if (e.Key == Windows.System.VirtualKey.Left || e.Key == Windows.System.VirtualKey.Right)
         {
-            var delta = e.Key == Windows.System.VirtualKey.Left ? -0.001 : 0.001;
-            _playheadPosition = Math.Clamp(_playheadPosition + delta, 0, 1);
+            var duration = (GetListView("EditorTrackCombo").SelectedItem as AudioEntry)?.Duration.TotalSeconds ?? 60;
+            var delta = 0.1 / Math.Max(0.1, duration);
+            _playheadPosition = Math.Clamp(_playheadPosition + (e.Key == Windows.System.VirtualKey.Left ? -delta : delta), 0, 1);
             if (_audioReader is not null) _audioReader.Position = (long)(_playheadPosition * _audioReader.Length);
             DrawTimelineOverlays();
         }
