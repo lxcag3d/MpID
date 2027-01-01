@@ -596,6 +596,10 @@ public sealed partial class MainWindow : Window
         {
             var selection = new Rectangle { Tag = "SelectionOverlay", Width = right - left, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(82, 225, 91, 67)), IsHitTestVisible = false };
             Canvas.SetLeft(selection, left); Canvas.SetTop(selection, 0); WaveformCanvas.Children.Add(selection);
+            var startHandle = new Rectangle { Tag = "SelectionStartHandle", Width = 2, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(230, 245, 112, 88)), IsHitTestVisible = false };
+            Canvas.SetLeft(startHandle, left); Canvas.SetTop(startHandle, 0); WaveformCanvas.Children.Add(startHandle);
+            var endHandle = new Rectangle { Tag = "SelectionEndHandle", Width = 2, Height = height, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(230, 245, 112, 88)), IsHitTestVisible = false };
+            Canvas.SetLeft(endHandle, Math.Max(left, right - 2)); Canvas.SetTop(endHandle, 0); WaveformCanvas.Children.Add(endHandle);
         }
         var playheadX = (_playheadPosition - _viewStart) * _zoom * width;
         if (playheadX >= 0 && playheadX <= width)
