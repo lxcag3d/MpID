@@ -38,6 +38,10 @@ public sealed partial class MainWindow : Window
     private bool _changingLanguage;
     private bool _changingTheme;
     private bool _uiReady;
+    private bool _isSelecting;
+    private double _selectionStart;
+    private double _selectionEnd = 1;
+    private double _playheadPosition;
 
     public MainWindow()
     {
@@ -60,8 +64,25 @@ public sealed partial class MainWindow : Window
         RootLayout.Loaded -= RootLayout_Loaded;
 
         SettingsView.Loaded += SettingsView_Loaded;
-        var micaBackdrop = new SystemBackdropElement { SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt }, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, IsHitTestVisible = false };
-        RootLayout.Children.Insert(0, micaBackdrop);
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+        try
+        {
+            AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+            var titleBar = AppWindow.TitleBar;
+            titleBar.BackgroundColor = Windows.UI.Color.FromArgb(255, 217, 87, 63);
+            titleBar.ForegroundColor = Windows.UI.Colors.White;
+            titleBar.ButtonBackgroundColor = Windows.UI.Color.FromArgb(255, 217, 87, 63);
+            titleBar.ButtonForegroundColor = Windows.UI.Colors.White;
+            titleBar.ButtonHoverBackgroundColor = Windows.UI.Color.FromArgb(255, 190, 69, 49);
+            titleBar.ButtonHoverForegroundColor = Windows.UI.Colors.White;
+            titleBar.ButtonPressedBackgroundColor = Windows.UI.Color.FromArgb(255, 160, 55, 39);
+            titleBar.ButtonPressedForegroundColor = Windows.UI.Colors.White;
+            titleBar.InactiveBackgroundColor = Windows.UI.Color.FromArgb(255, 72, 76, 82);
+            titleBar.InactiveForegroundColor = Windows.UI.Color.FromArgb(255, 235, 235, 235);
+        }
+        catch { }
+        RootLayout.KeyDown += RootLayout_KeyDown;
 
         TrimStartSlider.Minimum = 0;
         TrimStartSlider.Maximum = 1000;
@@ -294,18 +315,134 @@ public sealed partial class MainWindow : Window
             if (peaks.Count == 0) return;
             var width = Math.Max(1, WaveformCanvas.ActualWidth);
             var step = Math.Max(1, (int)Math.Ceiling(peaks.Count / Math.Max(1, width / 3)));
-            var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 90, 130, 165));
+            var brush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 93, 161, 190));
             for (var i = 0; i < peaks.Count; i += step)
             {
                 var peak = peaks.Skip(i).Take(step).DefaultIfEmpty(0).Max();
                 var height = Math.Max(2, peak * 88);
                 var rect = new Rectangle { Width = 2, Height = height, Fill = brush, RadiusX = 1, RadiusY = 1 };
                 Canvas.SetLeft(rect, (i / (double)peaks.Count) * width);
-                Canvas.SetTop(rect, (100 - height) / 2);
+                Canvas.SetTop(rect, (160 - height) / 2);
                 WaveformCanvas.Children.Add(rect);
             }
+            DrawTimelineOverlays();
         }
         catch { GetTextBlock("EditorStatusText").Text = "Waveform preview is unavailable for this codec."; }
+    }
+
+    private double TimelinePosition(double x) => Math.Clamp(x / Math.Max(1, WaveformCanvas.ActualWidth), 0, 1);
+
+    private void WaveformCanvas_PointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry) return;
+        _isSelecting = true;
+        _selectionStart = TimelinePosition(e.GetCurrentPoint(WaveformCanvas).Position.X);
+        _selectionEnd = _selectionStart;
+        WaveformCanvas.CapturePointer(e.Pointer);
+        UpdateTimelineSelection();
+    }
+
+    private void WaveformCanvas_PointerMoved(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (!_isSelecting) return;
+        _selectionEnd = TimelinePosition(e.GetCurrentPoint(WaveformCanvas).Position.X);
+        UpdateTimelineSelection();
+    }
+
+    private void WaveformCanvas_PointerReleased(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (!_isSelecting) return;
+        _selectionEnd = TimelinePosition(e.GetCurrentPoint(WaveformCanvas).Position.X);
+        _isSelecting = false;
+        WaveformCanvas.ReleasePointerCapture(e.Pointer);
+        UpdateTimelineSelection();
+    }
+
+    private void UpdateTimelineSelection()
+    {
+        var left = Math.Min(_selectionStart, _selectionEnd);
+        var right = Math.Max(_selectionStart, _selectionEnd);
+        TrimStartSlider.Value = left * 1000;
+        TrimEndSlider.Value = right * 1000;
+        DrawTimelineOverlays();
+        if (GetListView("EditorTrackCombo").SelectedItem is AudioEntry item)
+        {
+            var a = TimeSpan.FromSeconds(item.Duration.TotalSeconds * left);
+            var b = TimeSpan.FromSeconds(item.Duration.TotalSeconds * right);
+            TimelineTimeText.Text = $"{a:mm\\:ss\\.fff} – {b:mm\\:ss\\.fff}";
+        }
+    }
+
+    private void DrawTimelineOverlays()
+    {
+        if (WaveformCanvas is null || WaveformCanvas.ActualWidth <= 0) return;
+        foreach (var item in WaveformCanvas.Children.OfType<FrameworkElement>().Where(x => x.Tag is string tag && (tag == "SelectionOverlay" || tag == "PlayheadLine")).ToList())
+            WaveformCanvas.Children.Remove(item);
+        var width = WaveformCanvas.ActualWidth;
+        var left = Math.Min(_selectionStart, _selectionEnd) * width;
+        var right = Math.Max(_selectionStart, _selectionEnd) * width;
+        var selection = new Rectangle { Tag = "SelectionOverlay", Width = Math.Max(1, right - left), Height = 160, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(55, 232, 112, 82)), IsHitTestVisible = false };
+        Canvas.SetLeft(selection, left); Canvas.SetTop(selection, 0); WaveformCanvas.Children.Add(selection);
+        var playhead = new Rectangle { Tag = "PlayheadLine", Width = 2, Height = 160, Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 255, 255)), IsHitTestVisible = false };
+        Canvas.SetLeft(playhead, _playheadPosition * width); Canvas.SetTop(playhead, 0); WaveformCanvas.Children.Add(playhead);
+    }
+
+    private void RootLayout_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        var focused = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootLayout.XamlRoot);
+        if (focused is TextBox || focused is NumberBox || focused is PasswordBox) return;
+        if (e.Key == Windows.System.VirtualKey.Space)
+        {
+            e.Handled = true;
+            if (_waveOut?.PlaybackState == PlaybackState.Playing) { _waveOut.Pause(); _playbackTimer?.Stop(); }
+            else Play_Click(this, new RoutedEventArgs());
+        }
+        else if (e.Key == Windows.System.VirtualKey.Delete)
+        {
+            e.Handled = true;
+            DeleteSelection_Click(this, new RoutedEventArgs());
+        }
+        else if (e.Key == Windows.System.VirtualKey.Left || e.Key == Windows.System.VirtualKey.Right)
+        {
+            var delta = e.Key == Windows.System.VirtualKey.Left ? -0.001 : 0.001;
+            _playheadPosition = Math.Clamp(_playheadPosition + delta, 0, 1);
+            DrawTimelineOverlays();
+        }
+    }
+
+    private async void DeleteSelection_Click(object sender, RoutedEventArgs e)
+    {
+        if (GetListView("EditorTrackCombo").SelectedItem is not AudioEntry item) return;
+        var start = Math.Min(_selectionStart, _selectionEnd);
+        var end = Math.Max(_selectionStart, _selectionEnd);
+        if (end - start < 0.001) { GetTextBlock("EditorStatusText").Text = "Drag across the waveform to select audio first."; return; }
+        var ffmpeg = ResolveFfmpeg();
+        if (ffmpeg is null) { GetTextBlock("EditorStatusText").Text = "FFmpeg is required for destructive editing."; return; }
+        var duration = item.Duration.TotalSeconds;
+        var from = duration * start;
+        var to = duration * end;
+        if (from <= 0 && to >= duration) { GetTextBlock("EditorStatusText").Text = "Select less than the entire track."; return; }
+        var outputDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "MpID Edits");
+        Directory.CreateDirectory(outputDirectory);
+        var output = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(item.Path) + "-edited-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".flac");
+        var filter = from <= 0
+            ? $"[0:a]atrim=start={to.ToString("0.######", CultureInfo.InvariantCulture)},asetpts=PTS-STARTPTS[out]"
+            : to >= duration
+                ? $"[0:a]atrim=end={from.ToString("0.######", CultureInfo.InvariantCulture)},asetpts=PTS-STARTPTS[out]"
+                : $"[0:a]atrim=end={from.ToString("0.######", CultureInfo.InvariantCulture)},asetpts=PTS-STARTPTS[a];[0:a]atrim=start={to.ToString("0.######", CultureInfo.InvariantCulture)},asetpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=0:a=1[out]";
+        try
+        {
+            StopPlayback();
+            var info = new ProcessStartInfo { FileName = ffmpeg, UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
+            foreach (var arg in new[] { "-hide_banner", "-y", "-i", item.Path, "-filter_complex", filter, "-map", "[out]", "-c:a", "flac", output }) info.ArgumentList.Add(arg);
+            using var process = Process.Start(info) ?? throw new InvalidOperationException("FFmpeg could not be started.");
+            var error = await process.StandardError.ReadToEndAsync(); await process.WaitForExitAsync();
+            if (process.ExitCode != 0) throw new InvalidOperationException(error.Split('\\n').LastOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "FFmpeg failed.");
+            AddFile(output);
+            GetTextBlock("EditorStatusText").Text = "Selection removed. Edited FLAC saved to: " + output;
+            _selectionStart = 0; _selectionEnd = 1; UpdateTimelineSelection();
+        }
+        catch (Exception ex) { GetTextBlock("EditorStatusText").Text = "Edit failed: " + ex.Message; }
     }
 
     private void TrimSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e) => UpdateTrimLabels();
@@ -367,12 +504,13 @@ public sealed partial class MainWindow : Window
             _waveOut.Init(_audioReader);
             _waveOut.Play();
             _playbackTimer?.Start();
+            _playheadPosition = 0;
             GetTextBlock("EditorStatusText").Text = "Playing: " + item.Name;
         }
         catch (Exception ex) { StopPlayback(); GetTextBlock("EditorStatusText").Text = "Playback unavailable: " + ex.Message; }
     }
 
-    private void Stop_Click(object sender, RoutedEventArgs e) { StopPlayback(); GetTextBlock("EditorStatusText").Text = "Playback stopped."; }
+    private void Stop_Click(object sender, RoutedEventArgs e) { StopPlayback(); _playheadPosition = 0; DrawTimelineOverlays(); GetTextBlock("EditorStatusText").Text = "Playback stopped."; }
     private void StopPlayback()
     {
         _playbackTimer?.Stop();
@@ -382,7 +520,17 @@ public sealed partial class MainWindow : Window
     }
     private void UpdatePlaybackPosition()
     {
-        if (_audioReader is not null && _audioReader.Position >= _audioReader.Length) StopPlayback();
+        if (_audioReader is not null)
+        {
+            _playheadPosition = (double)_audioReader.Position / Math.Max(1, _audioReader.Length);
+            if (GetListView("EditorTrackCombo").SelectedItem is AudioEntry item)
+            {
+                var current = TimeSpan.FromSeconds(item.Duration.TotalSeconds * _playheadPosition);
+                TimelineTimeText.Text = $"{current:mm\\:ss\\.fff} / {item.Duration:mm\\:ss\\.fff}";
+            }
+            DrawTimelineOverlays();
+            if (_audioReader.Position >= _audioReader.Length) StopPlayback();
+        }
     }
 
     private void GoEditor_Click(object sender, RoutedEventArgs e) => Navigate("editor");
