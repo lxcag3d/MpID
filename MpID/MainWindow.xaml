@@ -6,15 +6,17 @@
         Title="MpID Studio">
     <Grid x:Name="RootLayout" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="52"/>
+            <RowDefinition Height="56"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="52" Background="#FF202226" Padding="20,0,150,0">
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="56" Background="#FF292326" Padding="20,0,150,0" BorderBrush="#FF493137" BorderThickness="0,0,0,1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Width="30" Height="30" CornerRadius="8" Background="#FFE16A52" VerticalAlignment="Center" Margin="0,0,12,0"><FontIcon Glyph="&#xE768;" FontSize="16" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
-                <TextBlock Text="MpID Studio" FontSize="15" FontWeight="SemiBold" Foreground="#FFF5F5F5"/>
-                <TextBlock Text="AUDIO WORKSPACE" FontSize="9" CharacterSpacing="90" Foreground="#FF9A9FA8"/>
+            <Border Width="34" Height="34" CornerRadius="9" Background="#FF171719" BorderBrush="#FF5A3734" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                <Image Source="ms-appx:///Assets/app.png" Width="30" Height="30" Stretch="Uniform" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="MpID Studio" FontSize="15" FontWeight="SemiBold" Foreground="#FFF7F4F3"/>
+                <TextBlock Text="AUDIO WORKSPACE" FontSize="9" CharacterSpacing="100" Foreground="#FFC19A93"/>
             </StackPanel>
         </Grid>
         <NavigationView x:Name="RootNav" Grid.Row="1"
@@ -137,6 +139,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <StackPanel Spacing="6"><TextBlock Tag="EditorTrackHeader" Text="Selected track" FontWeight="SemiBold"/><ListView Tag="EditorTrackCombo" Height="56" SelectionMode="Single" DisplayMemberPath="Name" SelectionChanged="EditorTrackCombo_SelectionChanged"/></StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="6">
+                                <controls:Button Click="SelectAll_Click" ToolTipService.ToolTip="Select all (A)"><FontIcon Glyph="&#xE8B3;"/></controls:Button>
                                 <controls:Button Click="ZoomOut_Click" ToolTipService.ToolTip="Zoom out"><FontIcon Glyph="&#xE71F;"/></controls:Button>
                                 <TextBlock x:Name="ZoomLevelText" Text="100%" FontSize="11" MinWidth="42" TextAlignment="Center" Opacity="0.72" VerticalAlignment="Center"/>
                                 <controls:Button Click="ZoomIn_Click" ToolTipService.ToolTip="Zoom in"><FontIcon Glyph="&#xE8A3;"/></controls:Button>
