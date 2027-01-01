@@ -17,6 +17,7 @@ using TagLib;
 using File = System.IO.File;
 using Path = System.IO.Path;
 using Rectangle = Microsoft.UI.Xaml.Shapes.Rectangle;
+using Polygon = Microsoft.UI.Xaml.Shapes.Polygon;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
