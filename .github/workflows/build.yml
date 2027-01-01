@@ -27,7 +27,7 @@ jobs:
       - name: Publish self-contained x64
         run: dotnet publish MpID/MpID.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -o publish
 
-      - name: Install Inno Setup
+      - name: Show XAML compiler diagnostics\n        if: failure()\n        shell: pwsh\n        run: |\n          Get-ChildItem MpID/obj -Recurse -Filter output.json -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "--- $($_.FullName) ---"; Get-Content $_.FullName }\n\n      - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
 
       - name: Build installer
