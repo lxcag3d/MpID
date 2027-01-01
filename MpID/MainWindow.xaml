@@ -135,9 +135,9 @@
                             <TextBlock x:Name="ProjectsTitle" Text="Projects" FontSize="28"/>
                             <TextBlock x:Name="ProjectsDescription" Text="Save editing sessions as MpID projects."/>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="New project" Click="NewProject_Click"/>
+                                <AppBarButton Icon="NewFolder" Label="New project" Click="NewProject_Click"/>
                                 <AppBarButton Icon="OpenFile" Label="Open project" Click="OpenProject_Click"/>
-                                <Button Content="Save project" Click="SaveProject_Click"/>
+                                <AppBarButton Icon="Save" Label="Save project" Click="SaveProject_Click"/>
                             </StackPanel>
                             <ListView x:Name="ProjectList" SelectionChanged="ProjectList_SelectionChanged"/>
                         </StackPanel>
